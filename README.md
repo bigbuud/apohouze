@@ -164,6 +164,7 @@ The updater fetches data from the official source, deduplicates by name, and app
 | `COOKIE_SECURE` | `auto` | `true` / `false` to force the session cookie flag |
 | `GEMINI_API_KEY` | — | Enables reading the name from a photo of the box front (optional, see above) |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model used for that |
+| `GEMINI_THINKING` | `low` | Thinking level (`minimal` only on models that support it). Lower is faster |
 | `TZ` | `Europe/Brussels` | Time zone used for "expires within 30 days" calculations |
 
 ## Security notes
