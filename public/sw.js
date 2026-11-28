@@ -1,5 +1,5 @@
 // Bump this when shipping a new frontend; old caches are removed on activate.
-const CACHE_NAME = 'apohouze-v9';
+const CACHE_NAME = 'apohouze-v10';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -39,6 +39,16 @@ self.addEventListener('fetch', event => {
 
   // The app shell is network-first. The old cache-first strategy kept serving
   // a stale index.html after every update.
+  // scan.js must always match index.html, so it is network-first as well.
+  if (url.pathname === '/scan.js') {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, copy)); } return res; })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
     event.respondWith(
       fetch(req)
