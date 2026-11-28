@@ -28,12 +28,21 @@ Tap the round **scan** button in the bottom bar (or the *Scan* shortcut on the h
 
 - **EU medicine packs** carry a GS1 DataMatrix with the product code (GTIN), **expiry date**, batch and serial number. The expiry date and batch are filled in for you.
 - **Older packs** only have a normal barcode (EAN / Code 39). That gives the pack code but no expiry date, so you type the date from the box.
-- **The first time** a pack is scanned you fill in the name once (autocomplete helps). apoHouze remembers the code, so the next box of the same medicine is recognised and prefilled. EAN-13 and DataMatrix codes of the same pack share one entry.
+- **The first time** a pack is scanned you fill in the name once (autocomplete helps; or let the app read it, see *Reading the name from a photo*). apoHouze remembers the code, name, form and pack size, so the next box of the same medicine is recognised and prefilled. EAN-13 and DataMatrix codes of the same pack share one entry.
 - **Save & scan next** keeps you in the scanner to add a whole shelf quickly.
 
 Browsers only allow the **live camera over HTTPS** (or `localhost`). Over plain `http://nas:3525` the scanner shows *Take photo* instead: it opens the phone's own camera app and reads the code from the picture, which works on any connection. For the live view, put apoHouze behind an HTTPS reverse proxy and set `TRUST_PROXY=1`.
 
-Scanning uses the browser's built-in barcode detector where available (Chrome on Android) and the bundled ZXing library elsewhere (iPhone Safari). Nothing is sent to an external service: images stay on the phone and only the decoded code reaches your server.
+Scanning uses the browser's built-in barcode detector where available (Chrome on Android) and the bundled ZXing library elsewhere (iPhone Safari). By default nothing is sent to an external service: images stay on the phone and only the decoded code reaches your server.
+
+### Reading the name from a photo (optional)
+
+A medicine code contains no name, so a new pack normally needs the name typed once. If you set `GEMINI_API_KEY`, a **new** pack gets a second step after the code scan: a photo of the front of the box. The name, strength, form and pack size are read by Google Gemini and put in the form. You always check and save it yourself; known packs skip this step.
+
+- Get a key in [Google AI Studio](https://aistudio.google.com/). The key stays on your server and is never sent to the browser.
+- `GEMINI_MODEL` defaults to `gemini-3.8-flash`; `gemini-3.5-flash-lite` is a cheaper alternative.
+- **Privacy:** the front photo (downsized) is sent to Google. Check the data-use terms that apply to your key (free tier vs. paid) before enabling this. Without a key, nothing leaves your server.
+- Limited to 30 lookups per 10 minutes per IP.
 
 ## Supported countries
 
@@ -153,6 +162,8 @@ The updater fetches data from the official source, deduplicates by name, and app
 | `COUNTRY` | `BE` | Country code (see table above); unknown codes fall back to `BE` |
 | `TRUST_PROXY` | — | Set to `1` when running behind an HTTPS reverse proxy |
 | `COOKIE_SECURE` | `auto` | `true` / `false` to force the session cookie flag |
+| `GEMINI_API_KEY` | — | Enables reading the name from a photo of the box front (optional, see above) |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model used for that |
 | `TZ` | `Europe/Brussels` | Time zone used for "expires within 30 days" calculations |
 
 ## Security notes

@@ -88,6 +88,7 @@ function initDb(db) {
       form TEXT,
       unit TEXT DEFAULT 'units',
       rx INTEGER DEFAULT 0,
+      quantity INTEGER,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -103,6 +104,8 @@ function initDb(db) {
   // Add the folded search column on databases created by older versions.
   const cols = db.prepare('PRAGMA table_info(medicine_db)').all().map(c => c.name);
   if (!cols.includes('search')) db.exec('ALTER TABLE medicine_db ADD COLUMN search TEXT');
+  const pcCols = db.prepare('PRAGMA table_info(product_codes)').all().map(c => c.name);
+  if (!pcCols.includes('quantity')) db.exec('ALTER TABLE product_codes ADD COLUMN quantity INTEGER');
   db.exec('CREATE INDEX IF NOT EXISTS idx_medicine_search ON medicine_db(search)');
 
   // Reload when the country, the entries or the schema version changed.
@@ -194,21 +197,22 @@ function updateInventoryItem(id, item) {
 
 function getProductCode(code) {
   return getDb().prepare(
-    'SELECT code, name, generic, category, form, unit, rx FROM product_codes WHERE code = ?'
+    'SELECT code, name, generic, category, form, unit, rx, quantity FROM product_codes WHERE code = ?'
   ).get(code) || null;
 }
 
 function saveProductCode(code, item) {
   getDb().prepare(`
-    INSERT INTO product_codes (code, name, generic, category, form, unit, rx, updated_at)
-    VALUES (@code, @name, @generic, @category, @form, @unit, @rx, CURRENT_TIMESTAMP)
+    INSERT INTO product_codes (code, name, generic, category, form, unit, rx, quantity, updated_at)
+    VALUES (@code, @name, @generic, @category, @form, @unit, @rx, @quantity, CURRENT_TIMESTAMP)
     ON CONFLICT(code) DO UPDATE SET
       name = excluded.name, generic = excluded.generic, category = excluded.category,
-      form = excluded.form, unit = excluded.unit, rx = excluded.rx,
+      form = excluded.form, unit = excluded.unit, rx = excluded.rx, quantity = excluded.quantity,
       updated_at = CURRENT_TIMESTAMP
   `).run({
     code, name: item.name, generic: item.generic || '', category: item.category,
     form: item.form || '', unit: item.unit || 'units', rx: item.rx ? 1 : 0,
+    quantity: Number.isInteger(item.quantity) && item.quantity > 0 ? item.quantity : null,
   });
 }
 
