@@ -23,7 +23,8 @@ services:
       # Optional: read the medicine name from a photo of the box front (new packs only).
       # Needs a Google Gemini API key; see the README before enabling.
       # GEMINI_API_KEY: ""
-      # GEMINI_MODEL: gemini-3.8-flash
+      # GEMINI_MODEL: gemini-3.5-flash-lite   # default; alternative: gemini-3.6-flash
+      # GEMINI_THINKING: low                  # minimal = faster on lite models
       # Locked out? Set RESET_ACCOUNT: "true" for ONE restart, then remove it again.
 
       # ── Country code ─────────────────────────────────────────────
