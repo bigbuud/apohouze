@@ -33,6 +33,8 @@ Tap the round **scan** button in the bottom bar (or the *Scan* shortcut on the h
 
 Browsers only allow the **live camera over HTTPS** (or `localhost`). Over plain `http://nas:3525` the scanner shows *Take photo* instead: it opens the phone's own camera app and reads the code from the picture, which works on any connection. For the live view, put apoHouze behind an HTTPS reverse proxy and set `TRUST_PROXY=1`.
 
+> **Behind Cloudflare or another CDN:** do not cache this app. A cached `sw.js`, `scan.js` or `index.html` keeps phones on an old version after an update. In Cloudflare add a Cache Rule (hostname equals your apoHouze domain, action *Bypass cache*) and purge the cache after changing it. To check which version a phone gets, open `https://your-domain/sw.js` and read the `apohouze-vN` number.
+
 Scanning uses the browser's built-in barcode detector where available (Chrome on Android) and the bundled ZXing library elsewhere (iPhone Safari). By default nothing is sent to an external service: images stay on the phone and only the decoded code reaches your server.
 
 ### Reading the name from a photo (optional)
@@ -40,7 +42,9 @@ Scanning uses the browser's built-in barcode detector where available (Chrome on
 A medicine code contains no name, so a new pack normally needs the name typed once. If you set `GEMINI_API_KEY`, a **new** pack gets a second step after the code scan: a photo of the front of the box. The name, strength, form and pack size are read by Google Gemini and put in the form. You always check and save it yourself; known packs skip this step.
 
 - Get a key in [Google AI Studio](https://aistudio.google.com/). The key stays on your server and is never sent to the browser.
-- `GEMINI_MODEL` defaults to `gemini-3.8-flash`; `gemini-3.5-flash-lite` is a cheaper alternative.
+- `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`: fast and cheap, and enough to read a box. If names or strengths are misread, try `gemini-3.6-flash`. `gemini-3.8-flash` also works but can be too slow (HTTP 504).
+- `GEMINI_THINKING` (default `low`) sets how long the model thinks; `minimal` is faster still on lite models.
+- If the step fails, the message ends with the reason (`HTTP 504`, `HTTP 400`, ...); details are in `docker logs`, on lines starting with `Gemini`.
 - **Privacy:** the front photo (downsized) is sent to Google. Check the data-use terms that apply to your key (free tier vs. paid) before enabling this. Without a key, nothing leaves your server.
 - Limited to 30 lookups per 10 minutes per IP.
 
@@ -163,7 +167,7 @@ The updater fetches data from the official source, deduplicates by name, and app
 | `TRUST_PROXY` | — | Set to `1` when running behind an HTTPS reverse proxy |
 | `COOKIE_SECURE` | `auto` | `true` / `false` to force the session cookie flag |
 | `GEMINI_API_KEY` | — | Enables reading the name from a photo of the box front (optional, see above) |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model used for that |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model used for that |
 | `GEMINI_THINKING` | `low` | Thinking level (`minimal` only on models that support it). Lower is faster |
 | `TZ` | `Europe/Brussels` | Time zone used for "expires within 30 days" calculations |
 

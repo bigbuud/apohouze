@@ -413,7 +413,7 @@ app.get('/api/inventory', requireAuth, (req, res) => {
 // Needs GEMINI_API_KEY. The key stays on the server; the browser only sends a downsized JPEG.
 // The result is only ever used to PREFILL the form: the user checks it before saving.
 const GEMINI_KEY = (process.env.GEMINI_API_KEY || '').trim();
-const GEMINI_MODEL = /^[A-Za-z0-9._-]{3,60}$/.test(process.env.GEMINI_MODEL || '') ? process.env.GEMINI_MODEL : 'gemini-3.8-flash';
+const GEMINI_MODEL = /^[A-Za-z0-9._-]{3,60}$/.test(process.env.GEMINI_MODEL || '') ? process.env.GEMINI_MODEL : 'gemini-3.5-flash-lite';
 // How long the model may think before answering; reading a box needs little. 3.8 Flash accepts low|medium|high.
 const GEMINI_THINKING = ['minimal', 'low', 'medium', 'high'].includes(process.env.GEMINI_THINKING) ? process.env.GEMINI_THINKING : 'low';
 const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
