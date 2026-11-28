@@ -414,6 +414,8 @@ app.get('/api/inventory', requireAuth, (req, res) => {
 // The result is only ever used to PREFILL the form: the user checks it before saving.
 const GEMINI_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const GEMINI_MODEL = /^[A-Za-z0-9._-]{3,60}$/.test(process.env.GEMINI_MODEL || '') ? process.env.GEMINI_MODEL : 'gemini-3.8-flash';
+// How long the model may think before answering; reading a box needs little. 3.8 Flash accepts low|medium|high.
+const GEMINI_THINKING = ['minimal', 'low', 'medium', 'high'].includes(process.env.GEMINI_THINKING) ? process.env.GEMINI_THINKING : 'low';
 const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
 const CATEGORY_NAMES = CATEGORIES.map(c => (c && typeof c === 'object' ? c.name : c)).filter(Boolean);
 const FORMS = ['Tablet', 'Capsule', 'Effervescent tablet', 'Dispersible tablet', 'Syrup', 'Drops', 'Inhaler', 'Nasal spray',
@@ -479,7 +481,7 @@ app.post('/api/identify', requireAuth, express.json({ limit: '3mb' }), identifyL
   if (!(buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF)) return res.status(400).json({ error: 'Only JPEG images are accepted' });
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
+  const timer = setTimeout(() => ctrl.abort(), 45000);
   try {
     const r = await fetch(`${GEMINI_BASE}/models/${GEMINI_MODEL}:generateContent`, {
       method: 'POST',
@@ -487,7 +489,7 @@ app.post('/api/identify', requireAuth, express.json({ limit: '3mb' }), identifyL
       signal: ctrl.signal,
       body: JSON.stringify({
         contents: [{ parts: [{ text: identifyPrompt() }, { inlineData: { mimeType: 'image/jpeg', data } }] }],
-        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA },
+        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA, thinkingConfig: { thinkingLevel: GEMINI_THINKING } },
       }),
     });
     if (!r.ok) {
@@ -504,6 +506,7 @@ app.post('/api/identify', requireAuth, express.json({ limit: '3mb' }), identifyL
     if (!parsed || parsed.readable === false || !out.name) return res.status(422).json({ error: 'No medicine name could be read from this photo' });
     res.json(out);
   } catch (e) {
+    if (e && e.name === 'AbortError') console.error('Gemini request timed out after 45 s:', GEMINI_MODEL, GEMINI_THINKING);
     if (e && e.name === 'AbortError') return res.status(504).json({ error: 'The lookup service took too long' });
     console.error('Gemini request error:', e && e.message);
     res.status(502).json({ error: 'The lookup service could not be reached' });
