@@ -301,7 +301,28 @@
     return null;
   }
 
+  // Downsize a photo to a JPEG and return it as base64 (no data: prefix) for upload.
+  async function fileToJpeg(file, maxSide, quality) {
+    var bmp = await loadBitmap(file);
+    var w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight;
+    var scale = Math.min(1, (maxSide || 1280) / Math.max(w0, h0));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w0 * scale));
+    c.height = Math.max(1, Math.round(h0 * scale));
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    var blob = await new Promise(function (res) { c.toBlob(res, 'image/jpeg', quality || 0.82); });
+    if (!blob) throw new Error('jpeg');
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = reject;
+      fr.readAsDataURL(blob);
+    });
+  }
+
   var api = {
+    fileToJpeg: fileToJpeg,
     parse: parse, gtinValid: gtinValid, expiryMonth: expiryMonth,
     isLiveSupported: isLiveSupported, start: start, stop: stop, setTorch: setTorch,
     decodeFile: decodeFile, decodeCanvas: decodeCanvas, preload: function () { return getEngine().catch(function () {}); },

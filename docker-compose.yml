@@ -20,6 +20,10 @@ services:
       # No username/password/secret needed here: the account is created in the app on
       # first use (setup code in the container log) and two-step verification is mandatory.
       # Behind an HTTPS reverse proxy: TRUST_PROXY: 1
+      # Optional: read the medicine name from a photo of the box front (new packs only).
+      # Needs a Google Gemini API key; see the README before enabling.
+      # GEMINI_API_KEY: ""
+      # GEMINI_MODEL: gemini-3.8-flash
       # Locked out? Set RESET_ACCOUNT: "true" for ONE restart, then remove it again.
 
       # ── Country code ─────────────────────────────────────────────

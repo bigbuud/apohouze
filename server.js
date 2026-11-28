@@ -129,7 +129,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json({ limit: '50kb' }));
+app.use((req, res, next) => (req.path === '/api/identify' ? next() : express.json({ limit: '50kb' })(req, res, next)));
 
 // ZXing barcode decoder (used by the in-app scanner when the browser has no native BarcodeDetector).
 const ZXING_FILE = path.join(__dirname, 'node_modules', '@zxing', 'library', 'umd', 'index.min.js');
@@ -377,7 +377,7 @@ const parseId = (req, res) => {
 app.get('/api/config', requireAuth, (req, res) => {
   try {
     const s = getDashboardStats();
-    res.json({ country: s.country, medicineDbCount: s.medicineDbCount });
+    res.json({ country: s.country, medicineDbCount: s.medicineDbCount, nameLookup: !!GEMINI_KEY });
   } catch (e) { fail(res, e); }
 });
 
@@ -406,6 +406,108 @@ app.get('/api/inventory', requireAuth, (req, res) => {
       expiring: expiring === '1',
     }));
   } catch (e) { fail(res, e); }
+});
+
+
+// ── Name lookup from a photo of the box front (optional) ─────────
+// Needs GEMINI_API_KEY. The key stays on the server; the browser only sends a downsized JPEG.
+// The result is only ever used to PREFILL the form: the user checks it before saving.
+const GEMINI_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const GEMINI_MODEL = /^[A-Za-z0-9._-]{3,60}$/.test(process.env.GEMINI_MODEL || '') ? process.env.GEMINI_MODEL : 'gemini-3.8-flash';
+const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
+const CATEGORY_NAMES = CATEGORIES.map(c => (c && typeof c === 'object' ? c.name : c)).filter(Boolean);
+const FORMS = ['Tablet', 'Capsule', 'Effervescent tablet', 'Dispersible tablet', 'Syrup', 'Drops', 'Inhaler', 'Nasal spray',
+  'Eye drops', 'Ear drops', 'Cream', 'Ointment', 'Gel', 'Patch', 'Spray', 'Injection', 'Suppository', 'Powder',
+  'Suspension', 'Solution', 'Mouthwash', 'Chewing gum', 'Lozenge', 'Enema', 'Ampoule'];
+const UNITS = ['units', 'tablets', 'capsules', 'ml', 'g', 'boxes', 'strips', 'ampoules'];
+
+const identifyHits = new Map();                       // ip -> { n, reset }  (30 photos / 10 min)
+function identifyLimiter(req, res, next) {
+  const now = Date.now(), rec = identifyHits.get(req.ip);
+  if (!rec || rec.reset <= now) { identifyHits.set(req.ip, { n: 1, reset: now + 10 * 60 * 1000 }); return next(); }
+  if (rec.n >= 30) {
+    res.set('Retry-After', Math.ceil((rec.reset - now) / 1000));
+    return res.status(429).json({ error: 'Too many photos. Try again in a few minutes.' });
+  }
+  rec.n++; next();
+}
+setInterval(() => { const now = Date.now(); for (const [ip, r] of identifyHits) if (r.reset <= now) identifyHits.delete(ip); }, 10 * 60 * 1000).unref();
+
+function identifyPrompt() {
+  return [
+    'You read the text on the FRONT of a medicine package photo and return JSON.',
+    'Rules: copy only what is printed. Never guess a strength or a name you cannot read; use an empty string instead.',
+    'name: product name exactly as printed, including strength (e.g. "Desloratadine EG 0,5 mg/ml"). Do not add the company name unless it is part of the product name.',
+    'generic: the active substance(s) as printed, else "".',
+    `form: one of ${JSON.stringify(FORMS)}, or "" if unsure.`,
+    `category: one of ${JSON.stringify(CATEGORY_NAMES)}, or "" if unsure.`,
+    `unit: the unit of the pack content, one of ${JSON.stringify(UNITS)}.`,
+    'quantity: the number of that unit in the pack as printed (e.g. 150 for "150 ml", 30 for "30 tablets"), else null.',
+    'readable: false if no medicine name can be read.',
+  ].join('\n');
+}
+
+const GEMINI_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    readable: { type: 'BOOLEAN' }, name: { type: 'STRING' }, generic: { type: 'STRING' },
+    form: { type: 'STRING' }, category: { type: 'STRING' }, unit: { type: 'STRING' },
+    quantity: { type: 'INTEGER', nullable: true },
+  },
+  required: ['readable', 'name', 'generic', 'form', 'category', 'unit'],
+};
+
+function cleanIdentified(raw) {
+  const str = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+  const pick = (v, list) => { const x = str(v, 60).toLowerCase(); return list.find(i => i.toLowerCase() === x) || ''; };
+  const q = Number.parseInt(raw && raw.quantity, 10);
+  return {
+    name: str(raw && raw.name, 200),
+    generic: str(raw && raw.generic, 200),
+    form: pick(raw && raw.form, FORMS),
+    category: pick(raw && raw.category, CATEGORY_NAMES),
+    unit: pick(raw && raw.unit, UNITS),
+    quantity: Number.isFinite(q) && q > 0 && q <= 100000 ? q : null,
+  };
+}
+
+app.post('/api/identify', requireAuth, express.json({ limit: '3mb' }), identifyLimiter, async (req, res) => {
+  if (!GEMINI_KEY) return res.status(503).json({ error: 'Name lookup is not configured' });
+  const data = typeof (req.body && req.body.image) === 'string' ? req.body.image.replace(/\s/g, '') : '';
+  if (!data || data.length > 2500000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return res.status(400).json({ error: 'Invalid image' });
+  const buf = Buffer.from(data, 'base64');
+  if (!(buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF)) return res.status(400).json({ error: 'Only JPEG images are accepted' });
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const r = await fetch(`${GEMINI_BASE}/models/${GEMINI_MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: identifyPrompt() }, { inlineData: { mimeType: 'image/jpeg', data } }] }],
+        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA },
+      }),
+    });
+    if (!r.ok) {
+      console.error('Gemini request failed:', r.status, GEMINI_MODEL);   // never log the key or the image
+      if (r.status === 429) return res.status(429).json({ error: 'The lookup service is busy. Try again later.' });
+      return res.status(502).json({ error: 'The lookup service refused the request. Check the API key and model.' });
+    }
+    const j = await r.json();
+    let text = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts
+      && j.candidates[0].content.parts.map(p => p.text || '').join('');
+    text = String(text || '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+    let parsed; try { parsed = JSON.parse(text); } catch (_) { parsed = null; }
+    const out = cleanIdentified(parsed);
+    if (!parsed || parsed.readable === false || !out.name) return res.status(422).json({ error: 'No medicine name could be read from this photo' });
+    res.json(out);
+  } catch (e) {
+    if (e && e.name === 'AbortError') return res.status(504).json({ error: 'The lookup service took too long' });
+    console.error('Gemini request error:', e && e.message);
+    res.status(502).json({ error: 'The lookup service could not be reached' });
+  } finally { clearTimeout(timer); }
 });
 
 app.get('/api/product-code', requireAuth, (req, res) => {
