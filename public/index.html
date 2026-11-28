@@ -1802,8 +1802,10 @@ $id('front-file').addEventListener('change',async e=>{
       const ident=await r.json(); const p=pendingScan;
       closeFrontStep(); openScanResult(p,null,ident); return;
     }
-    showFrontError(r.status===422?t('frontFail'):t('frontError'));
-  }catch(err){ showFrontError(t('frontError')); }
+    let why='HTTP '+r.status;
+    try{const j=await r.json(); if(j&&j.error)why+=': '+j.error;}catch(_){}
+    showFrontError(r.status===422?t('frontFail'):t('frontError')+' ('+why+')');
+  }catch(err){ showFrontError(t('frontError')+' ('+((err&&(err.name+': '+err.message))||'?')+')'); }
   setFrontBusy(false);
 });
 
