@@ -141,7 +141,7 @@ app.get('/vendor/zxing.min.js', (req, res) => {
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders(res, file) {
     // Never let the browser keep a stale service worker or HTML shell.
-    if (/(sw\.js|index\.html|manifest\.json)$/.test(file)) res.set('Cache-Control', 'no-cache');
+    if (/(sw\.js|index\.html|manifest\.json|scan\.js)$/.test(file)) res.set('Cache-Control', 'no-cache');
   },
 }));
 
