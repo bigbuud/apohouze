@@ -41,6 +41,8 @@ Scanning uses the browser's built-in barcode detector where available (Chrome on
 
 A medicine code contains no name, so a new pack normally needs the name typed once. If you set `GEMINI_API_KEY`, a **new** pack gets a second step after the code scan: a photo of the front of the box. The name, strength, form and pack size are read by Google Gemini and put in the form. You always check and save it yourself; known packs skip this step.
 
+**Boxes without a DataMatrix or barcode** are handled with the *Photograph the box* button in the scanner. Gemini reads the name from the front and the printed `PC:` product code, `Lot:` and `EXP:` from the side or back; take one photo per side until name and expiry date are found, or continue with what was read. The `PC` number is the same GTIN as the DataMatrix, so the pack is remembered under it and a later box of the same medicine needs only one photo of the side.
+
 - Get a key in [Google AI Studio](https://aistudio.google.com/). The key stays on your server and is never sent to the browser.
 - `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`: fast and cheap, and enough to read a box. If names or strengths are misread, try `gemini-3.6-flash`. `gemini-3.8-flash` also works but can be too slow (HTTP 504).
 - `GEMINI_THINKING` (default `low`) sets how long the model thinks; `minimal` is faster still on lite models.

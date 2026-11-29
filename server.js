@@ -437,7 +437,7 @@ setInterval(() => { const now = Date.now(); for (const [ip, r] of identifyHits) 
 
 function identifyPrompt() {
   return [
-    'You read the text on the FRONT of a medicine package photo and return JSON.',
+    'You read the text printed on a photo of a medicine package (front, side or back) and return JSON.',
     'Rules: copy only what is printed. Never guess a strength or a name you cannot read; use an empty string instead.',
     'name: product name exactly as printed, including strength (e.g. "Desloratadine EG 0,5 mg/ml"). Do not add the company name unless it is part of the product name.',
     'generic: the active substance(s) as printed, else "".',
@@ -445,7 +445,11 @@ function identifyPrompt() {
     `category: one of ${JSON.stringify(CATEGORY_NAMES)}, or "" if unsure.`,
     `unit: the unit of the pack content, one of ${JSON.stringify(UNITS)}.`,
     'quantity: the number of that unit in the pack as printed (e.g. 150 for "150 ml", 30 for "30 tablets"), else null.',
-    'readable: false if no medicine name can be read.',
+    'name, generic, form, category, unit and quantity are only filled when the name is visible; otherwise use empty strings and null.',
+    'pc: the product code printed after "PC" (a 13 or 14 digit number), digits only, else "".',
+    'lot: the batch number printed after "Lot" or "LOT", else "".',
+    'expiry: the date printed after "EXP" (or similar) as YYYY-MM, e.g. "03-2025" becomes "2025-03", else "".',
+    'readable: false if none of name, pc, lot or expiry can be read.',
   ].join('\n');
 }
 
@@ -455,10 +459,30 @@ const GEMINI_SCHEMA = {
     readable: { type: 'BOOLEAN' }, name: { type: 'STRING' }, generic: { type: 'STRING' },
     form: { type: 'STRING' }, category: { type: 'STRING' }, unit: { type: 'STRING' },
     quantity: { type: 'INTEGER', nullable: true },
+    pc: { type: 'STRING' }, lot: { type: 'STRING' }, expiry: { type: 'STRING' },
   },
-  required: ['readable', 'name', 'generic', 'form', 'category', 'unit'],
+  required: ['readable', 'name', 'generic', 'form', 'category', 'unit', 'pc', 'lot', 'expiry'],
 };
 
+// GS1 check digit (EAN-8, UPC-A, EAN-13, GTIN-14), same rule as public/scan.js.
+function gtinOk(d) {
+  if (!/^\d{8}$|^\d{12,14}$/.test(d)) return false;
+  const r = d.split('').reverse(); let sum = 0;
+  for (let i = 1; i < r.length; i++) sum += (+r[i]) * (i % 2 === 1 ? 3 : 1);
+  return (10 - (sum % 10)) % 10 === +r[0];
+}
+function cleanPc(v) {
+  const d = String(v == null ? '' : v).replace(/\D/g, '');
+  return /^\d{12,14}$/.test(d) && gtinOk(d) ? d.padStart(14, '0') : '';
+}
+function cleanExpiry(v) {
+  const s = String(v == null ? '' : v).trim();
+  let m = /^(\d{4})[-/. ](\d{1,2})(?:[-/. ]\d{1,2})?$/.exec(s), y, mo;
+  if (m) { y = +m[1]; mo = +m[2]; }
+  else if ((m = /^(\d{1,2})[-/. ](\d{4})$/.exec(s))) { mo = +m[1]; y = +m[2]; }
+  else return '';
+  return y >= 2000 && y <= 2099 && mo >= 1 && mo <= 12 ? `${y}-${String(mo).padStart(2, '0')}` : '';
+}
 function cleanIdentified(raw) {
   const str = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
   const pick = (v, list) => { const x = str(v, 60).toLowerCase(); return list.find(i => i.toLowerCase() === x) || ''; };
@@ -470,6 +494,9 @@ function cleanIdentified(raw) {
     category: pick(raw && raw.category, CATEGORY_NAMES),
     unit: pick(raw && raw.unit, UNITS),
     quantity: Number.isFinite(q) && q > 0 && q <= 100000 ? q : null,
+    pc: cleanPc(raw && raw.pc),
+    lot: str(raw && raw.lot, 40).replace(/[^A-Za-z0-9./-]/g, ''),
+    expiry: cleanExpiry(raw && raw.expiry),
   };
 }
 
@@ -503,7 +530,7 @@ app.post('/api/identify', requireAuth, express.json({ limit: '3mb' }), identifyL
     text = String(text || '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
     let parsed; try { parsed = JSON.parse(text); } catch (_) { parsed = null; }
     const out = cleanIdentified(parsed);
-    if (!parsed || parsed.readable === false || !out.name) return res.status(422).json({ error: 'No medicine name could be read from this photo' });
+    if (!parsed || parsed.readable === false || !(out.name || out.pc || out.expiry || out.lot)) return res.status(422).json({ error: 'Nothing could be read from this photo' });
     res.json(out);
   } catch (e) {
     if (e && e.name === 'AbortError') console.error('Gemini request timed out after 45 s:', GEMINI_MODEL, GEMINI_THINKING);

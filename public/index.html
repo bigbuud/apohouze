@@ -384,6 +384,9 @@
       background:linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.65)); }
     .scan-action{ height:50px; border-radius:12px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:#fff; font:inherit; font-size:15px; font-weight:550; display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
     .scan-action:active{ background:rgba(255,255,255,.26); }
+    .scan-action[hidden]{ display:none; }
+    #scan-front-btn{ grid-column:1 / -1; }
+    .scan-overlay.has-front .scan-hint{ bottom:calc(174px + env(safe-area-inset-bottom)); }
     .scan-file{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
     .scan-banner{ display:none; align-items:flex-start; gap:10px; padding:11px 12px; margin-bottom:16px; border-radius:var(--radius-sm); font-size:13.5px; line-height:1.45; border:1px solid; }
     .scan-banner.show{ display:flex; }
@@ -731,6 +734,7 @@
   <div class="scan-msg" id="scan-msg" role="status"></div>
   <div class="scan-hint" id="scan-hint" data-i18n="scanHint">Point the camera at the DataMatrix or barcode on the box</div>
   <div class="scan-bottom">
+    <button class="scan-action" id="scan-front-btn" type="button" hidden><svg class="icon"><use href="#i-camera"/></svg><span data-i18n="scanFront">Photograph the box</span></button>
     <button class="scan-action" id="scan-photo-btn" type="button"><svg class="icon"><use href="#i-camera"/></svg><span data-i18n="scanPhoto">Take photo</span></button>
     <button class="scan-action" id="scan-manual" type="button"><svg class="icon"><use href="#i-keyboard"/></svg><span data-i18n="scanManual">Enter manually</span></button>
   </div>
@@ -745,11 +749,13 @@
       <button class="icon-btn" id="front-close" data-i18n-aria="scanClose" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
-      <div class="scan-banner show known"><svg class="icon"><use href="#i-check-circle"/></svg><div><span data-i18n="frontCodeRead">Code read</span><span class="scan-banner-sub" id="front-done-sub"></span></div></div>
-      <p class="front-text" data-i18n="frontIntro">Take a photo of the front of the box so the name can be read.</p>
+      <div class="scan-banner show known" id="front-banner"><svg class="icon"><use href="#i-check-circle"/></svg><div><span data-i18n="frontCodeRead">Code read</span><span class="scan-banner-sub" id="front-done-sub"></span></div></div>
+      <p class="front-text" id="front-intro" data-i18n="frontIntro">Take a photo of the front of the box so the name can be read.</p>
+      <p class="front-text" id="front-status" hidden></p>
       <div class="front-busy" id="front-busy" hidden><span class="loading-spinner"></span><span data-i18n="frontReading">Reading the name…</span></div>
       <div class="error-msg" id="front-error"></div>
       <button class="btn btn-primary btn-full" id="front-take" type="button"><svg class="icon icon-sm"><use href="#i-camera"/></svg><span data-i18n="frontTake">Photo of the front</span></button>
+      <button class="btn btn-ghost btn-full" id="front-continue" type="button" style="margin-top:10px" hidden><span data-i18n="frontContinue">Continue with what was read</span></button>
       <button class="btn btn-ghost btn-full" id="front-manual" type="button" style="margin-top:10px"><svg class="icon icon-sm"><use href="#i-keyboard"/></svg><span data-i18n="frontManual">Enter name manually</span></button>
       <input class="scan-file" type="file" id="front-file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
     </div>
@@ -865,7 +871,7 @@
 const TRANSLATIONS = {
   en:{
     appTagline:'Home Medicine App',
-    navScan:"Scan medicine",tabHome:"Home",tabAlerts:"Alerts",tabMenu:"Menu",tabScan:"Scan",scanTitle:"Scan a pack",scanHint:"Point the camera at the DataMatrix or barcode on the box",batch:"Batch",frontTitle:"New pack",frontCodeRead:"Code read",frontIntro:"Take a photo of the front of the box so the name can be read. You only need to do this once per medicine.",frontTake:"Photo of the front",frontManual:"Enter name manually",frontReading:"Reading the name…",frontFail:"The name could not be read. Try again in better light, or enter it manually.",frontError:"The name lookup is not available right now. You can enter the name manually.",frontRead:"Name read from the photo — check name and strength before saving.",scanTorch:"Flashlight",scanPhoto:"Take photo",scanManual:"Enter manually",scanClose:"Close",scanPack:"Scan a pack",scanInsecure:"Live camera needs a secure (HTTPS) connection. Use “Take photo” instead — it works on any connection.",scanDenied:"Camera access was blocked. Allow the camera for this site in your browser settings, or use “Take photo”.",scanNoCamera:"No camera found on this device. Use “Take photo” or enter the medicine manually.",scanError:"The camera could not be started. Use “Take photo” instead.",scanReading:"Reading photo…",scanPhotoFail:"No code found in that photo. Move closer, hold steady and try again.",scanKnown:"Pack recognised — check the expiry date and save.",scanNew:"New pack. Fill in the name once; next time this code is recognised automatically.",scanExpiryFound:"Expiry date read from the code.",scanExpiryMissing:"This code has no expiry date — enter it from the box.",saveNext:"Save & scan next",
+    navScan:"Scan medicine",tabHome:"Home",tabAlerts:"Alerts",tabMenu:"Menu",tabScan:"Scan",scanTitle:"Scan a pack",scanHint:"Point the camera at the DataMatrix or barcode on the box",batch:"Batch",frontTitle:"New pack",scanFront:"Photograph the box",frontIntroDirect:"Photograph the box. The name is read from the front, the product code (PC), lot and expiry date from the side or back. You can take more than one photo.",frontContinue:"Continue with what was read",frontGotName:"Name",frontGotPc:"Product code",frontGotExp:"Expiry date",frontMissing:"not found",frontMore:"Take another photo of the side with the expiry date (EXP), or continue.",frontCodeRead:"Code read",frontIntro:"Take a photo of the front of the box so the name can be read. You only need to do this once per medicine.",frontTake:"Photo of the front",frontManual:"Enter name manually",frontReading:"Reading the name…",frontFail:"The name could not be read. Try again in better light, or enter it manually.",frontError:"The name lookup is not available right now. You can enter the name manually.",frontRead:"Name read from the photo — check name and strength before saving.",scanTorch:"Flashlight",scanPhoto:"Take photo",scanManual:"Enter manually",scanClose:"Close",scanPack:"Scan a pack",scanInsecure:"Live camera needs a secure (HTTPS) connection. Use “Take photo” instead — it works on any connection.",scanDenied:"Camera access was blocked. Allow the camera for this site in your browser settings, or use “Take photo”.",scanNoCamera:"No camera found on this device. Use “Take photo” or enter the medicine manually.",scanError:"The camera could not be started. Use “Take photo” instead.",scanReading:"Reading photo…",scanPhotoFail:"No code found in that photo. Move closer, hold steady and try again.",scanKnown:"Pack recognised — check the expiry date and save.",scanNew:"New pack. Fill in the name once; next time this code is recognised automatically.",scanExpiryFound:"Expiry date read from the code.",scanExpiryMissing:"This code has no expiry date — enter it from the box.",saveNext:"Save & scan next",
     welcomeBack:'Welcome back',loginSub:'Sign in to manage your home medicine app',
     username:'Username',password:'Password',invalidCredentials:'Invalid username or password',
     signIn:'Sign in',signOut:'Sign out',administrator:'Administrator',
@@ -914,7 +920,7 @@ const TRANSLATIONS = {
   },
   nl:{
     appTagline:'Thuisapotheek App',
-    navScan:"Medicijn scannen",tabHome:"Start",tabAlerts:"Meldingen",tabMenu:"Menu",tabScan:"Scan",scanTitle:"Scan een verpakking",scanHint:"Richt de camera op de DataMatrix of streepjescode op de doos",batch:"Lotnr.",frontTitle:"Nieuwe verpakking",frontCodeRead:"Code gelezen",frontIntro:"Neem een foto van de voorkant van de doos zodat de naam gelezen kan worden. Dit hoef je maar één keer per medicijn te doen.",frontTake:"Foto van de voorkant",frontManual:"Naam zelf invoeren",frontReading:"Naam wordt gelezen…",frontFail:"De naam kon niet gelezen worden. Probeer opnieuw met meer licht, of voer ze zelf in.",frontError:"Het opzoeken van de naam werkt nu niet. Je kunt de naam zelf invoeren.",frontRead:"Naam gelezen van de foto — controleer naam en sterkte vóór het bewaren.",scanTorch:"Zaklamp",scanPhoto:"Foto nemen",scanManual:"Zelf invoeren",scanClose:"Sluiten",scanPack:"Verpakking scannen",scanInsecure:"Live camera vereist een beveiligde (HTTPS) verbinding. Gebruik “Foto nemen” — dat werkt op elke verbinding.",scanDenied:"Cameratoegang is geblokkeerd. Sta de camera toe voor deze site in je browserinstellingen, of gebruik “Foto nemen”.",scanNoCamera:"Geen camera gevonden op dit toestel. Gebruik “Foto nemen” of voer het medicijn zelf in.",scanError:"De camera kon niet gestart worden. Gebruik “Foto nemen”.",scanReading:"Foto wordt gelezen…",scanPhotoFail:"Geen code gevonden op die foto. Ga dichterbij, houd stil en probeer opnieuw.",scanKnown:"Verpakking herkend — controleer de vervaldatum en bewaar.",scanNew:"Nieuwe verpakking. Vul de naam één keer in; de volgende keer wordt deze code automatisch herkend.",scanExpiryFound:"Vervaldatum uit de code gelezen.",scanExpiryMissing:"Deze code bevat geen vervaldatum — vul ze in van de doos.",saveNext:"Opslaan & volgende scannen",
+    navScan:"Medicijn scannen",tabHome:"Start",tabAlerts:"Meldingen",tabMenu:"Menu",tabScan:"Scan",scanTitle:"Scan een verpakking",scanHint:"Richt de camera op de DataMatrix of streepjescode op de doos",batch:"Lotnr.",frontTitle:"Nieuwe verpakking",scanFront:"Doos fotograferen",frontIntroDirect:"Fotografeer de doos. De naam wordt van de voorkant gelezen, de productcode (PC), het lotnr. en de vervaldatum van de zijkant of achterkant. Je mag meerdere foto’s nemen.",frontContinue:"Doorgaan met wat gelezen is",frontGotName:"Naam",frontGotPc:"Productcode",frontGotExp:"Vervaldatum",frontMissing:"niet gevonden",frontMore:"Neem nog een foto van de zijkant met de vervaldatum (EXP), of ga door.",frontCodeRead:"Code gelezen",frontIntro:"Neem een foto van de voorkant van de doos zodat de naam gelezen kan worden. Dit hoef je maar één keer per medicijn te doen.",frontTake:"Foto van de voorkant",frontManual:"Naam zelf invoeren",frontReading:"Naam wordt gelezen…",frontFail:"De naam kon niet gelezen worden. Probeer opnieuw met meer licht, of voer ze zelf in.",frontError:"Het opzoeken van de naam werkt nu niet. Je kunt de naam zelf invoeren.",frontRead:"Naam gelezen van de foto — controleer naam en sterkte vóór het bewaren.",scanTorch:"Zaklamp",scanPhoto:"Foto nemen",scanManual:"Zelf invoeren",scanClose:"Sluiten",scanPack:"Verpakking scannen",scanInsecure:"Live camera vereist een beveiligde (HTTPS) verbinding. Gebruik “Foto nemen” — dat werkt op elke verbinding.",scanDenied:"Cameratoegang is geblokkeerd. Sta de camera toe voor deze site in je browserinstellingen, of gebruik “Foto nemen”.",scanNoCamera:"Geen camera gevonden op dit toestel. Gebruik “Foto nemen” of voer het medicijn zelf in.",scanError:"De camera kon niet gestart worden. Gebruik “Foto nemen”.",scanReading:"Foto wordt gelezen…",scanPhotoFail:"Geen code gevonden op die foto. Ga dichterbij, houd stil en probeer opnieuw.",scanKnown:"Verpakking herkend — controleer de vervaldatum en bewaar.",scanNew:"Nieuwe verpakking. Vul de naam één keer in; de volgende keer wordt deze code automatisch herkend.",scanExpiryFound:"Vervaldatum uit de code gelezen.",scanExpiryMissing:"Deze code bevat geen vervaldatum — vul ze in van de doos.",saveNext:"Opslaan & volgende scannen",
     welcomeBack:'Welkom terug',loginSub:'Log in om je apoHouze te beheren',
     username:'Gebruikersnaam',password:'Wachtwoord',invalidCredentials:'Ongeldige gebruikersnaam of wachtwoord',
     signIn:'Inloggen',signOut:'Uitloggen',administrator:'Beheerder',
@@ -963,7 +969,7 @@ const TRANSLATIONS = {
   },
   fr:{
     appTagline:'Application Pharmacie Maison',
-    navScan:"Scanner un médicament",tabHome:"Accueil",tabAlerts:"Alertes",tabMenu:"Menu",tabScan:"Scan",scanTitle:"Scanner une boîte",scanHint:"Pointez la caméra vers le DataMatrix ou le code-barres de la boîte",batch:"Lot",frontTitle:"Nouvelle boîte",frontCodeRead:"Code lu",frontIntro:"Prenez une photo de l’avant de la boîte pour lire le nom. Il suffit de le faire une fois par médicament.",frontTake:"Photo de l’avant",frontManual:"Saisir le nom manuellement",frontReading:"Lecture du nom…",frontFail:"Le nom n’a pas pu être lu. Réessayez avec plus de lumière ou saisissez-le manuellement.",frontError:"La recherche du nom n’est pas disponible pour le moment. Vous pouvez saisir le nom manuellement.",frontRead:"Nom lu sur la photo — vérifiez le nom et le dosage avant d’enregistrer.",scanTorch:"Lampe torche",scanPhoto:"Prendre une photo",scanManual:"Saisir manuellement",scanClose:"Fermer",scanPack:"Scanner une boîte",scanInsecure:"La caméra en direct nécessite une connexion sécurisée (HTTPS). Utilisez « Prendre une photo » — cela fonctionne avec n’importe quelle connexion.",scanDenied:"L’accès à la caméra est bloqué. Autorisez la caméra pour ce site dans les réglages du navigateur, ou utilisez « Prendre une photo ».",scanNoCamera:"Aucune caméra détectée. Utilisez « Prendre une photo » ou saisissez le médicament manuellement.",scanError:"Impossible de démarrer la caméra. Utilisez « Prendre une photo ».",scanReading:"Lecture de la photo…",scanPhotoFail:"Aucun code trouvé sur cette photo. Rapprochez-vous, tenez l’appareil stable et réessayez.",scanKnown:"Boîte reconnue — vérifiez la date de péremption et enregistrez.",scanNew:"Nouvelle boîte. Saisissez le nom une fois ; la prochaine fois, ce code sera reconnu automatiquement.",scanExpiryFound:"Date de péremption lue dans le code.",scanExpiryMissing:"Ce code ne contient pas de date de péremption — saisissez-la depuis la boîte.",saveNext:"Enregistrer et scanner la suivante",
+    navScan:"Scanner un médicament",tabHome:"Accueil",tabAlerts:"Alertes",tabMenu:"Menu",tabScan:"Scan",scanTitle:"Scanner une boîte",scanHint:"Pointez la caméra vers le DataMatrix ou le code-barres de la boîte",batch:"Lot",frontTitle:"Nouvelle boîte",scanFront:"Photographier la boîte",frontIntroDirect:"Photographiez la boîte. Le nom est lu sur l’avant, le code produit (PC), le lot et la date de péremption sur le côté ou l’arrière. Vous pouvez prendre plusieurs photos.",frontContinue:"Continuer avec ce qui a été lu",frontGotName:"Nom",frontGotPc:"Code produit",frontGotExp:"Date de péremption",frontMissing:"introuvable",frontMore:"Prenez une autre photo du côté avec la date de péremption (EXP), ou continuez.",frontCodeRead:"Code lu",frontIntro:"Prenez une photo de l’avant de la boîte pour lire le nom. Il suffit de le faire une fois par médicament.",frontTake:"Photo de l’avant",frontManual:"Saisir le nom manuellement",frontReading:"Lecture du nom…",frontFail:"Le nom n’a pas pu être lu. Réessayez avec plus de lumière ou saisissez-le manuellement.",frontError:"La recherche du nom n’est pas disponible pour le moment. Vous pouvez saisir le nom manuellement.",frontRead:"Nom lu sur la photo — vérifiez le nom et le dosage avant d’enregistrer.",scanTorch:"Lampe torche",scanPhoto:"Prendre une photo",scanManual:"Saisir manuellement",scanClose:"Fermer",scanPack:"Scanner une boîte",scanInsecure:"La caméra en direct nécessite une connexion sécurisée (HTTPS). Utilisez « Prendre une photo » — cela fonctionne avec n’importe quelle connexion.",scanDenied:"L’accès à la caméra est bloqué. Autorisez la caméra pour ce site dans les réglages du navigateur, ou utilisez « Prendre une photo ».",scanNoCamera:"Aucune caméra détectée. Utilisez « Prendre une photo » ou saisissez le médicament manuellement.",scanError:"Impossible de démarrer la caméra. Utilisez « Prendre une photo ».",scanReading:"Lecture de la photo…",scanPhotoFail:"Aucun code trouvé sur cette photo. Rapprochez-vous, tenez l’appareil stable et réessayez.",scanKnown:"Boîte reconnue — vérifiez la date de péremption et enregistrez.",scanNew:"Nouvelle boîte. Saisissez le nom une fois ; la prochaine fois, ce code sera reconnu automatiquement.",scanExpiryFound:"Date de péremption lue dans le code.",scanExpiryMissing:"Ce code ne contient pas de date de péremption — saisissez-la depuis la boîte.",saveNext:"Enregistrer et scanner la suivante",
     welcomeBack:'Bon retour',loginSub:"Connectez-vous pour gérer votre apoHouze",
     username:"Nom d'utilisateur",password:'Mot de passe',invalidCredentials:"Nom d'utilisateur ou mot de passe invalide",
     signIn:'Se connecter',signOut:'Se déconnecter',administrator:'Administrateur',
@@ -1705,6 +1711,8 @@ async function openScanner(){
   torchOn=false;
   const tb=$id('scan-torch'); tb.hidden=true; tb.classList.remove('on'); tb.setAttribute('aria-pressed','false');
   $id('scan-top-spacer').style.display='';
+  $id('scan-front-btn').hidden=!appCfg.nameLookup;
+  $id('scan-overlay').classList.toggle('has-front',!!appCfg.nameLookup);
   ApoScan.preload();
   startLive();
 }
@@ -1773,23 +1781,42 @@ function openScanResult(p,known,ident){
   setScanBanner(known?'known':'new',known?t('scanKnown'):(ident?t('frontRead'):t('scanNew')),p.expiry?t('scanExpiryFound'):t('scanExpiryMissing'));
 }
 
-// ---- new pack: photo of the front of the box -> name (needs the server-side API key)
-let pendingScan=null;
+// ---- photo step: the name from the front, plus PC / lot / expiry printed on the box.
+// Used for new packs after a code scan, and directly from the scanner for boxes without a code.
+let pendingScan=null;   // {code, expiry, batch, ident:{...}, known}
 function setFrontBusy(on){
   $id('front-busy').hidden=!on;
-  $id('front-take').disabled=on; $id('front-manual').disabled=on;
+  $id('front-take').disabled=on; $id('front-manual').disabled=on; $id('front-continue').disabled=on;
 }
 function showFrontError(msg){const e=$id('front-error');e.textContent=msg;e.style.display=msg?'block':'none';}
+function renderFrontStatus(){
+  const a=pendingScan; if(!a)return;
+  const nm=(a.known&&a.known.name)||(a.ident&&a.ident.name)||'';
+  const part=(label,val)=>`${label}: ${val||t('frontMissing')}`;
+  const st=$id('front-status');
+  const any=nm||a.code||a.expiry;
+  st.hidden=!any;
+  st.textContent=any?[part(t('frontGotName'),nm),part(t('frontGotPc'),a.code&&a.code.length===14?a.code:''),part(t('frontGotExp'),a.expiry?formatDate(a.expiry+'-01'):'')].join(' \u00b7 ')+'. '+t('frontMore'):'';
+  $id('front-continue').hidden=!any;
+  $id('front-banner').style.display=(a.code&&a.fromScan)?'':'none';
+  $id('front-intro').textContent=a.fromScan?t('frontIntro'):t('frontIntroDirect');
+}
 function openFrontStep(p){
-  pendingScan=p;
-  $id('front-done-sub').textContent=[p.expiry?`${t('expiryDate')}: ${formatDate(p.expiry+'-01')}`:'',p.batch?`${t('batch')}: ${p.batch}`:''].filter(Boolean).join(' · ');
-  showFrontError(''); setFrontBusy(false);
+  pendingScan={code:p&&p.code||null,expiry:p&&p.expiry||null,batch:p&&p.batch||'',ident:null,known:null,fromScan:!!(p&&p.code)};
+  $id('front-done-sub').textContent=p?[p.expiry?`${t('expiryDate')}: ${formatDate(p.expiry+'-01')}`:'',p.batch?`${t('batch')}: ${p.batch}`:''].filter(Boolean).join(' \u00b7 '):'';
+  showFrontError(''); setFrontBusy(false); renderFrontStatus();
   $id('front-overlay').classList.add('active');
 }
 function closeFrontStep(){ $id('front-overlay').classList.remove('active'); pendingScan=null; }
+function finishFront(){
+  const a=pendingScan; closeFrontStep(); if(!a)return;
+  openScanResult({code:a.code,expiry:a.expiry,batch:a.batch},a.known,a.known?null:a.ident);
+}
 $id('front-close').addEventListener('click',closeFrontStep);
-$id('front-manual').addEventListener('click',()=>{const p=pendingScan;closeFrontStep();if(p)openScanResult(p,null,null);});
+$id('front-manual').addEventListener('click',()=>{const a=pendingScan;closeFrontStep();if(a)openScanResult({code:a.code,expiry:a.expiry,batch:a.batch},null,null);});
+$id('front-continue').addEventListener('click',finishFront);
 $id('front-take').addEventListener('click',()=>$id('front-file').click());
+$id('scan-front-btn').addEventListener('click',()=>{closeScanner();openFrontStep(null);});
 $id('front-file').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];
   e.target.value='';
@@ -1799,11 +1826,20 @@ $id('front-file').addEventListener('change',async e=>{
     const image=await ApoScan.fileToJpeg(f,1280,0.82);
     const r=await fetch('/api/identify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image})});
     if(r.ok){
-      const ident=await r.json(); const p=pendingScan;
-      closeFrontStep(); openScanResult(p,null,ident); return;
+      const j=await r.json(); const a=pendingScan; if(!a){return;}
+      const prev=a.ident||{};
+      a.ident={...prev};
+      for(const k of ['name','generic','form','category','unit','quantity'])if(!a.ident[k]&&j[k])a.ident[k]=j[k];
+      a.code=a.code||j.pc||null; a.expiry=a.expiry||j.expiry||null; a.batch=a.batch||j.lot||'';
+      if(a.code&&!a.known){
+        try{const pr=await fetch('/api/product-code?code='+encodeURIComponent(a.code)); if(pr.ok){const pj=await pr.json(); if(pj.found)a.known=pj.product;}}catch(_){}
+      }
+      const haveName=!!(a.known||(a.ident&&a.ident.name));
+      if(haveName&&a.expiry){finishFront();return;}
+      renderFrontStatus(); setFrontBusy(false); return;
     }
     let why='HTTP '+r.status;
-    try{const j=await r.json(); if(j&&j.error)why+=': '+j.error;}catch(_){}
+    try{const ej=await r.json(); if(ej&&ej.error)why+=': '+ej.error;}catch(_){}
     showFrontError(r.status===422?t('frontFail'):t('frontError')+' ('+why+')');
   }catch(err){ showFrontError(t('frontError')+' ('+((err&&(err.name+': '+err.message))||'?')+')'); }
   setFrontBusy(false);
