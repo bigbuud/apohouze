@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="apoHouze">
+  <rect width="512" height="512" fill="#0F6B66"/>
+  <!-- house: stays inside the central circle so it survives round / maskable crops -->
+  <path d="M256 122 L402 246 V392 H110 V246 Z" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"/>
+  <!-- medical cross -->
+  <path d="M238 252 h36 v36 h36 v36 h-36 v36 h-36 v-36 h-36 v-36 h36 z" fill="#0F6B66"/>
+</svg>
