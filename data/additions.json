@@ -1,6 +1,47 @@
 {
-  "_info": "Voeg hier nieuwe generieke medicijnen toe. Ze worden bij de volgende automatische update naar alle landen gepropageerd.",
-  "_last_manual_update": "2026-03-28",
-  "_categories": ["Pain & Fever","Allergy","Stomach & Intestine","Skin & Wounds","Cough & Cold","Eye & Ear","Vitamins & Supplements","Sleep & Sedation","Heart & Blood Pressure","Antibiotics","Diabetes","Thyroid","Joints & Muscles","Women's Health","Lungs & Asthma","Migraine","Neurology","Cholesterol","Antidepressants","Smoking Cessation","First Aid","Urology","Corticosteroids","Antiparasitics","Antifungals","Antivirals","Anticoagulants","Oral Care","Nervous System"],
-  "generics": []
+  "_info": "Handmatige toevoegingen. Elke wekelijkse update voegt de items in 'medicines' toe aan het opgegeven land (of aan alle landen zonder 'countries'); bestaande namen worden overgeslagen. Formaat: {name, generic, category, form, rx, countries?}.",
+  "_last_manual_update": "2026-11-29",
+  "_categories": [
+    "Pain & Fever",
+    "Allergy",
+    "Stomach & Intestine",
+    "Skin & Wounds",
+    "Cough & Cold",
+    "Eye & Ear",
+    "Vitamins & Supplements",
+    "Sleep & Sedation",
+    "Heart & Blood Pressure",
+    "Antibiotics",
+    "Diabetes",
+    "Thyroid",
+    "Joints & Muscles",
+    "Women's Health",
+    "Lungs & Asthma",
+    "Migraine",
+    "Neurology",
+    "Cholesterol",
+    "Antidepressants",
+    "Smoking Cessation",
+    "First Aid",
+    "Urology",
+    "Corticosteroids",
+    "Antiparasitics",
+    "Antifungals",
+    "Antivirals",
+    "Anticoagulants",
+    "Oral Care",
+    "Nervous System"
+  ],
+  "generics": [],
+  "medicines": [],
+  "_example": {
+    "name": "Voorbeeld 500 mg",
+    "generic": "Werkzame stof",
+    "category": "Pain & Fever",
+    "form": "Tablet",
+    "rx": false,
+    "countries": [
+      "be"
+    ]
+  }
 }

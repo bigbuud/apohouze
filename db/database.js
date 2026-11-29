@@ -17,7 +17,9 @@ if (resolvedCode !== requested) {
   console.warn(`⚠️  Unknown COUNTRY '${process.env.COUNTRY}', falling back to BE`);
 }
 
-const { MEDICINES, CATEGORIES } = require(path.join(COUNTRIES_DIR, resolvedCode));
+const countryData = require(path.join(COUNTRIES_DIR, resolvedCode));
+const { MEDICINES } = countryData;
+const CATEGORIES = require('../lib/categories').resolveCategories(countryData.CATEGORIES, MEDICINES);
 console.log(`🌍 Country database loaded: ${resolvedCode.toUpperCase()} — ${MEDICINES.length} medicines`);
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'apohouze.db');

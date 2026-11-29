@@ -45,7 +45,7 @@ test('atcToCategory: specific groups beat the 3-character map', () => {
   assert.strictEqual(U.atcToCategory('Z99'), null);
 });
 
-test('processRows: adds new, skips existing / uncategorised, file stays loadable', () => {
+test('processRows: adds new, keeps uncategorised as Other, skips existing, file stays loadable', () => {
   fs.writeFileSync(path.join(tmp, 'xx.js'), countryFile(3));
   const country = { names: new Set(['existing 0', 'existing 1', 'existing 2']) };
   const rows = [
@@ -56,15 +56,17 @@ test('processRows: adds new, skips existing / uncategorised, file stays loadable
     { Name: 'Triptan X', 'ATC code': 'N02CC01', 'Pharmaceutical form': 'Tablet' },
   ];
   const added = U.processRows(rows, country, 'xx');
-  assert.strictEqual(added, 2);
+  assert.strictEqual(added, 4);
   const src = fs.readFileSync(path.join(tmp, 'xx.js'), 'utf8');
-  assert.strictEqual(U.countMedicines(src), 5);
+  assert.strictEqual(U.countMedicines(src), 7);
   const { MEDICINES } = (() => { const m = { exports: {} }; new Function('module', src)(m); return m.exports; })();
   const c = MEDICINES.find(x => x.name.startsWith('Cremicort'));
   assert.strictEqual(c.category, 'Corticosteroids');
   assert.strictEqual(c.form, 'Cream');
   assert.strictEqual(c.name, 'Cremicort 1% crème; "forte"');
   assert.strictEqual(MEDICINES.find(x => x.name === 'Triptan X').category, 'Migraine');
+  assert.strictEqual(MEDICINES.find(x => x.name === 'No Code Product').category, 'Other');
+  assert.strictEqual(MEDICINES.find(x => x.name === 'Odd Group').category, 'Other');
 });
 
 test('parseFile: semicolons inside quoted names do not shift the columns', () => {
@@ -75,6 +77,26 @@ test('parseFile: semicolons inside quoted names do not shift the columns', () =>
   const added = U.parseFile(f, 'yy', { names: new Set(['existing 0']) });
   assert.strictEqual(added, 2);
   assert.ok(fs.readFileSync(path.join(tmp, 'yy.js'), 'utf8').includes('"Alpha; Beta 5 mg"'));
+});
+
+test('applyAdditions: adds manual entries for the right country only, once', () => {
+  fs.writeFileSync(path.join(tmp, 'aa.js'), countryFile(1));
+  fs.writeFileSync(path.join(tmp, 'bb.js'), countryFile(1));
+  const f = path.join(tmp, 'additions.json');
+  fs.writeFileSync(f, JSON.stringify({ medicines: [
+    { name: 'Only AA', generic: 'X', category: 'Pain & Fever', form: 'Cream', rx: false, countries: ['aa'] },
+    { name: 'Everywhere', category: 'Other' },
+    { name: 'existing 0', category: 'Other' },
+  ] }));
+  process.env.APOHOUZE_ADDITIONS = f;
+  // ADDITIONS_FILE is read at load time, so load a fresh copy of the module
+  delete require.cache[require.resolve('../update.js')];
+  const V = require('../update.js');
+  assert.strictEqual(V.applyAdditions('aa'), 2);
+  assert.strictEqual(V.applyAdditions('bb'), 1);
+  assert.strictEqual(V.applyAdditions('aa'), 0);
+  assert.strictEqual(V.countMedicines(fs.readFileSync(path.join(tmp, 'aa.js'), 'utf8')), 3);
+  assert.ok(!fs.readFileSync(path.join(tmp, 'bb.js'), 'utf8').includes('Only AA'));
 });
 
 test('countMedicines: rejects a broken country file', () => {
