@@ -11,8 +11,9 @@
   <meta name="description" content="Home medicine inventory management">
   <title>apoHouze</title>
   <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/png" href="/icons/icon-192.png">
-  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <style>
     :root {
       /* Brand */
@@ -75,7 +76,7 @@
       padding:36px 36px 28px; width:100%; max-width:400px; box-shadow:var(--shadow-md);
     }
     .login-brand{ display:flex; align-items:center; gap:12px; margin-bottom:28px; }
-    .login-brand-icon{ width:44px; height:44px; border-radius:50%; overflow:hidden; flex-shrink:0; border:1px solid var(--border); }
+    .login-brand-icon{ width:44px; height:44px; border-radius:11px; overflow:hidden; flex-shrink:0; }
     .login-brand-icon img{ width:100%; height:100%; object-fit:cover; display:block; }
     .login-brand-text h1{ font-size:18px; font-weight:650; letter-spacing:-.2px; line-height:1.2; }
     .login-brand-text p{ font-size:12.5px; color:var(--text3); margin-top:1px; }
@@ -156,7 +157,7 @@
       display:flex; flex-direction:column; z-index:100; transition:transform .22s ease;
     }
     .sidebar-logo{ display:flex; align-items:center; gap:12px; padding:18px 16px; }
-    .sidebar-logo-icon{ width:36px; height:36px; border-radius:50%; overflow:hidden; flex-shrink:0; border:1px solid var(--border); }
+    .sidebar-logo-icon{ width:36px; height:36px; border-radius:9px; overflow:hidden; flex-shrink:0; }
     .sidebar-logo-icon img{ width:100%; height:100%; object-fit:cover; display:block; }
     .sidebar-logo-text h2{ font-size:15px; font-weight:650; letter-spacing:-.2px; line-height:1.2; }
     .sidebar-logo-text span{ display:flex; align-items:center; font-size:11.5px; color:var(--text3); margin-top:1px; white-space:nowrap; }
@@ -505,7 +506,7 @@
 <div id="login-page">
   <div class="login-card">
     <div class="login-brand">
-      <div class="login-brand-icon"><img src="/icons/logo.png" alt="apoHouze logo"></div>
+      <div class="login-brand-icon"><img src="/icons/icon.svg" alt="apoHouze logo" width="44" height="44"></div>
       <div class="login-brand-text">
         <h1>apoHouze</h1>
         <p data-i18n="appTagline">Home Medicine App</p>
@@ -585,7 +586,7 @@
   <div class="mobile-overlay" id="mobile-overlay"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
-      <div class="sidebar-logo-icon"><img src="/icons/logo.png" alt="apoHouze logo"></div>
+      <div class="sidebar-logo-icon"><img src="/icons/icon.svg" alt="apoHouze logo" width="44" height="44"></div>
       <div class="sidebar-logo-text">
         <h2>apoHouze</h2>
         <span id="sidebar-country-label" data-i18n="homeCabinet">Home cabinet</span>

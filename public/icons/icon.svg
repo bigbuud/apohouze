@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="apoHouze">
+  <rect width="512" height="512" fill="#0F6B66"/>
+  <!-- house: stays inside the central circle so it survives round / maskable crops -->
+  <path d="M256 118 L406 246 V396 H106 V246 Z" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"/>
+  <g fill="#0F6B66" stroke="none">
+    <!-- wings -->
+    <path d="M250 236 C226 238 196 230 168 208 C198 206 226 210 250 222 Z"/>
+    <path d="M262 236 C286 238 316 230 344 208 C314 206 286 210 262 222 Z"/>
+    <path d="M250 252 C230 256 206 254 184 242 C208 238 230 238 250 244 Z"/>
+    <path d="M262 252 C282 256 306 254 328 242 C304 238 282 238 262 244 Z"/>
+    <path d="M250 268 C236 272 220 272 206 266 C222 260 236 260 250 262 Z"/>
+    <path d="M262 268 C276 272 292 272 306 266 C290 260 276 260 262 262 Z"/>
+    <!-- staff and ball -->
+    <rect x="250" y="206" width="12" height="176" rx="6"/>
+    <circle cx="256" cy="200" r="14"/>
+  </g>
+  <!-- snakes -->
+  <g fill="none" stroke="#0F6B66" stroke-width="10" stroke-linecap="round">
+    <path d="M256 284 C300 292 300 316 256 326 C212 336 212 358 256 366"/>
+    <path d="M256 284 C212 292 212 316 256 326 C300 336 300 358 256 366"/>
+  </g>
+</svg>
