@@ -21055,6 +21055,8 @@ const MEDICINES = [
   { name: "Ceftazidim Navamedic 2 g poeder voor oplossing voor injectie/infusie", generic: "CEFTAZIDIM 5-WATER", category: "Antibiotics", form: "Injection", rx: true },
   { name: "Resmexa 10 mg, tabletten", generic: "CLADRIBINE", category: "Corticosteroids", form: "Tablet", rx: true },
 
+  { name: "Nitro \"Pohl\" Infus voor perfusorpompsystemen 1mg/ml, oplossing voor infusie", generic: "NITROGLYCERINE", category: "Heart & Blood Pressure", form: "Solution", rx: true },
+
 ];
 
 const CATEGORIES = [

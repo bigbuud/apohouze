@@ -12719,6 +12719,8 @@ const MEDICINES = [
   { name: "Ruxolitinib Zentiva 20 mg tabl.", generic: "", category: "Oncology", form: "Tablet", rx: false },
   { name: "Sepalna 20 mg hard caps.", generic: "", category: "Oncology", form: "Capsule", rx: false },
 
+  { name: "Lyrokaul 300 mg inj. sol. s.c. pre-filled syr.", generic: "", category: "Cholesterol", form: "Injection", rx: false },
+
 ];
 
 const CATEGORIES = [

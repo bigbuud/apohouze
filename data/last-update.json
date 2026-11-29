@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-11-27T21:42:53.566Z",
+  "updated_at": "2026-11-29T11:34:04.721Z",
   "dry_run": false,
   "results": {
     "be": {
-      "before": 12674,
-      "after": 12681,
-      "added": 7
+      "before": 12681,
+      "after": 12682,
+      "added": 1
     },
     "nl": {
-      "before": 20941,
+      "before": 20965,
       "after": 20965,
-      "added": 24
+      "added": 0
     },
     "de": {
       "before": 7018,
@@ -28,14 +28,14 @@
       "added": 0
     },
     "it": {
-      "before": 9781,
+      "before": 9799,
       "after": 9799,
-      "added": 18
+      "added": 0
     },
     "us": {
-      "before": 19540,
+      "before": 19586,
       "after": 19586,
-      "added": 46
+      "added": 0
     },
     "ca": {
       "before": 10978,
