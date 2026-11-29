@@ -11,7 +11,7 @@ const path  = require('path');
 const https = require('https');
 const http  = require('http');
 
-const DATA_DIR = path.join(__dirname, 'data', 'countries');
+const DATA_DIR = process.env.APOHOUZE_DATA_DIR || path.join(__dirname, 'data', 'countries');
 const LOG_FILE = path.join(__dirname, 'data', 'last-update.json');
 const TMP_DIR  = path.join(__dirname, 'data', '_tmp');
 if (!fs.existsSync(TMP_DIR)) fs.mkdirSync(TMP_DIR, { recursive: true });
@@ -53,9 +53,16 @@ const ATC_MAP = {
   S01:'Eye & Ear', S02:'Eye & Ear', S03:'Eye & Ear',
   V03:'First Aid', V06:'Vitamins & Supplements', V07:'First Aid', V08:'First Aid',
 };
+// More specific groups win over the 3-character map (N02C = antimigraine, N07BA = nicotine).
+const ATC_FINE = [
+  ['N02C', 'Migraine'], ['N07BA', 'Smoking Cessation'],
+  ['A01', 'Oral Care'], ['V01', 'Allergy'], ['V20', 'First Aid'],
+];
 function atcToCategory(atc) {
   if (!atc) return null;
-  return ATC_MAP[atc.trim().substring(0, 3).toUpperCase()] || null;
+  const a = atc.trim().toUpperCase();
+  for (const [prefix, cat] of ATC_FINE) if (a.startsWith(prefix)) return cat;
+  return ATC_MAP[a.substring(0, 3)] || null;
 }
 
 // Naam-gebaseerde keyword fallback voor landen zonder ATC (BE-OTC, FR zonder ATC, etc.)
@@ -129,6 +136,43 @@ function mapForm(text) {
 // ================================================================
 // HELPERS
 // ================================================================
+// RFC 4180-style parser: quoted fields may contain the separator, quotes ("") and
+// line breaks. A quote only opens a quoted field at the start of a field, so a stray
+// inch mark in unquoted text cannot swallow the rest of the file.
+function parseCsv(text, sep) {
+  const rows = []; let row = [], field = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"' && field === '') inQ = true;
+    else if (c === sep) { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+    else if (c !== '\r') field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+// Guard: if the parse lost most rows (an unbalanced quote), fall back to the plain split.
+function parseTable(text, sep) {
+  const lines = text.split('\n').filter(l => l.trim());
+  const table = parseCsv(text, sep);
+  if (table.length >= lines.length * 0.9) return table;
+  console.log(`  ⚠️  CSV-parser gaf ${table.length} van ${lines.length} regels, eenvoudige splitsing gebruikt`);
+  return lines.map(l => l.replace(/\r$/, '').split(sep).map(c => c.replace(/^"|"$/g, '')));
+}
+
+// Refuse to write a country file that no longer loads or has the wrong size.
+const vm = require('vm');
+function countMedicines(src) {
+  const box = { module: { exports: {} } };
+  vm.runInNewContext(src, box, { timeout: 10000 });
+  const list = box.module.exports.MEDICINES;
+  if (!Array.isArray(list) || !list.length) throw new Error('MEDICINES ontbreekt of is leeg');
+  return list.length;
+}
+
 function curlDownload(url, dest, maxTime = 120) {
   const { execSync } = require('child_process');
   execSync(
@@ -161,10 +205,14 @@ function appendMedicines(code, medicines) {
     `category: ${JSON.stringify(m.category)}, form: ${JSON.stringify(m.form)}, rx: ${m.rx} },`
   ).join('\n');
   const updated = content.slice(0, insertAt) + '\n' + lines + '\n' + content.slice(insertAt);
+  const expected = countMedicines(content) + medicines.length;
+  const got = countMedicines(updated);
+  if (got !== expected) throw new Error(`${code}.js zou ${got} i.p.v. ${expected} medicijnen bevatten, niet geschreven`);
   if (!DRY_RUN) fs.writeFileSync(fp, updated, 'utf8');
   return medicines.length;
 }
 
+let lastStats = null;
 function processRows(rows, country, code) {
   if (!rows.length) return 0;
   const sample = rows[0];
@@ -195,7 +243,8 @@ function processRows(rows, country, code) {
 
   const newMeds = [];
   const seen = new Set(country.names);
-  let skippedStatus = 0, skippedAtc = 0, skippedExists = 0;
+  let skippedStatus = 0, skippedAtc = 0, skippedExists = 0, noAtcValue = 0;
+  const unmapped = {};
 
   for (const row of rows) {
     if (statusKey) {
@@ -220,7 +269,11 @@ function processRows(rows, country, code) {
     const nameForCat = (inn || name || '').toLowerCase();
     const keywordCat = !atcToCategory(atc) && !directCat ? guessCategory(nameForCat) : null;
     const category = atcToCategory(atc) || directCat || keywordCat || null;
-    if (!category) { skippedAtc++; continue; }
+    if (!category) {
+      skippedAtc++;
+      if (atc) { const g = atc.toUpperCase().substring(0, 3); unmapped[g] = (unmapped[g] || 0) + 1; } else noAtcValue++;
+      continue;
+    }
 
     const form = mapForm(formRaw);
     // Rx: UA/URA = Belgisch/Nederlands; "Rx" = directe waarde (US/CA/FR/IT scripts)
@@ -231,25 +284,31 @@ function processRows(rows, country, code) {
   }
 
   console.log(`  📊 Nieuw: ${newMeds.length} | Bestond al: ${skippedExists} | Geen ATC: ${skippedAtc} | Ingetrokken: ${skippedStatus}`);
+  const top = Object.entries(unmapped).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (skippedAtc) {
+    console.log(`  🔎 Zonder categorie: ${noAtcValue} zonder ATC-code, ${skippedAtc - noAtcValue} met ATC-groep buiten de lijst` +
+      (top.length ? ` (top: ${top.map(([g, n]) => `${g}×${n}`).join(', ')})` : ''));
+  }
+  lastStats = { rows: rows.length, new: newMeds.length, existing: skippedExists, withdrawn: skippedStatus,
+    uncategorised: skippedAtc, noAtc: noAtcValue, unmappedTop: Object.fromEntries(top) };
   return appendMedicines(code, newMeds);
 }
 
 function parseFile(filePath, code, country) {
   let content = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
-  const lines = content.split('\n').filter(l => l.trim());
-  if (lines.length < 2) { console.error('  ❌ Leeg bestand'); return 0; }
+  const firstLine = content.split('\n', 1)[0];
+  if (content.split('\n').filter(l => l.trim()).length < 2) { console.error('  ❌ Leeg bestand'); return 0; }
 
   // Detecteer het scheidingsteken
-  const firstLine = lines[0];
   let sep = firstLine.includes('|') ? '|' : firstLine.includes('\t') ? '\t' : firstLine.includes(';') ? ';' : ',';
-  const headers = firstLine.split(sep).map(h => h.replace(/"/g, '').trim());
-  console.log(`  📄 CSV (${sep}): ${lines.length} rijen, kolommen: ${headers.slice(0,6).join(', ')}`);
+  const table = parseTable(content, sep);
+  const headers = table[0].map(h => h.replace(/"/g, '').trim());
+  console.log(`  📄 CSV (${sep}): ${table.length} rijen, kolommen: ${headers.slice(0,6).join(', ')}`);
 
   const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+  for (let i = 1; i < table.length; i++) {
     const row = {};
-    headers.forEach((h, idx) => { row[h] = cols[idx] || ''; });
+    headers.forEach((h, idx) => { row[h] = (table[i][idx] || '').trim(); });
     rows.push(row);
   }
   return processRows(rows, country, code);
@@ -827,59 +886,65 @@ async function updateLU() { return updateNewEuCountry('lu', '🇱🇺 Luxemburg'
 // ================================================================
 // HOOFD
 // ================================================================
+const UPDATERS = {
+  be: updateBE, nl: updateNL, de: updateDE, gb: updateGB, us: updateUS, ca: updateCA,
+  fr: updateFR, it: updateIT, at: updateAT, ch: updateCH, dk: updateDK, es: updateES,
+  fi: updateFI, ie: updateIE, no: updateNO, pl: updatePL, pt: updatePT, se: updateSE,
+  cz: updateCZ, sk: updateSK, hr: updateHR, si: updateSI, hu: updateHU, ro: updateRO,
+  gr: updateGR, lu: updateLU,
+};
+// The primary sources: if one of these fails the workflow is marked as failed.
+const PRIMARY = ['be', 'nl'];
+
 async function main() {
-  console.log('\n🔄 apoHouze Medicine Database Updater v5');
+  console.log('\n🔄 apoHouze Medicine Database Updater v6');
   console.log(`📅 ${new Date().toISOString()}`);
   if (DRY_RUN) console.log('🔍 DRY RUN — geen bestanden worden gewijzigd');
 
-  const log = { updated_at: new Date().toISOString(), dry_run: DRY_RUN, results: {} };
+  const log = { updated_at: new Date().toISOString(), dry_run: DRY_RUN, results: {}, failed: [] };
   let totalAdded = 0;
 
   for (const target of targets) {
+    const run = UPDATERS[target];
+    if (!run) { console.log(`⚠️  Onbekend land: ${target}`); continue; }
     const before = loadExistingNames(target)?.names.size || 0;
-    let added = 0;
 
-    if (target === 'be') added = await updateBE();
-    else if (target === 'nl') added = await updateNL();
-    else if (target === 'de') added = await updateDE();
-    else if (target === 'gb') added = await updateGB();
-    else if (target === 'us') added = await updateUS();
-    else if (target === 'ca') added = await updateCA();
-    else if (target === 'fr') added = await updateFR();
-    else if (target === 'it') added = await updateIT();
-    else if (target === 'at') added = await updateAT();
-    else if (target === 'ch') added = await updateCH();
-    else if (target === 'dk') added = await updateDK();
-    else if (target === 'es') added = await updateES();
-    else if (target === 'fi') added = await updateFI();
-    else if (target === 'ie') added = await updateIE();
-    else if (target === 'no') added = await updateNO();
-    else if (target === 'pl') added = await updatePL();
-    else if (target === 'pt') added = await updatePT();
-    else if (target === 'se') added = await updateSE();
-    else if (target === 'cz') added = await updateCZ();
-    else if (target === 'sk') added = await updateSK();
-    else if (target === 'hr') added = await updateHR();
-    else if (target === 'si') added = await updateSI();
-    else if (target === 'hu') added = await updateHU();
-    else if (target === 'ro') added = await updateRO();
-    else if (target === 'gr') added = await updateGR();
-    else if (target === 'lu') added = await updateLU();
-    else { console.log(`⚠️  Onbekend land: ${target}`); continue; }
+    // A source that cannot be reached used to look exactly like "nothing new".
+    // Every ❌ line printed during the run now marks the country as failed.
+    const errors = [];
+    const origError = console.error;
+    console.error = (...a) => { const m = a.join(' '); if (m.includes('❌')) errors.push(m.replace(/^\s*❌\s*/, '').trim()); origError(...a); };
+    lastStats = null;
+    try { await run(); }
+    catch (e) { errors.push(e.message); origError(`  ❌ ${e.message}`); }
+    finally { console.error = origError; }
 
     const after = loadExistingNames(target)?.names.size || 0;
-    log.results[target] = { before, after, added: after - before };
+    const entry = { before, after, added: after - before, status: errors.length ? 'failed' : 'ok' };
+    if (errors.length) { entry.error = errors[0]; log.failed.push(target); }
+    if (lastStats) entry.skipped = { uncategorised: lastStats.uncategorised, noAtc: lastStats.noAtc, unmappedTop: lastStats.unmappedTop };
+    log.results[target] = entry;
     totalAdded += (after - before);
-    console.log(`  ✅ ${target.toUpperCase()}: ${before} → ${after} medicijnen (+${after - before} nieuw)\n`);
+    console.log(`  ${errors.length ? '❌' : '✅'} ${target.toUpperCase()}: ${before} → ${after} medicijnen (+${after - before} nieuw)${errors.length ? ' — MISLUKT: ' + errors[0] : ''}\n`);
   }
 
   try { require('child_process').execSync(`rm -rf "${TMP_DIR}"`); } catch {}
 
   if (!DRY_RUN) fs.writeFileSync(LOG_FILE, JSON.stringify(log, null, 2));
 
+  // Job summary on the GitHub Actions run page.
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const rows = Object.entries(log.results).map(([c, r]) =>
+      `| ${c.toUpperCase()} | ${r.status === 'ok' ? '✅' : '❌'} | ${r.before} | ${r.after} | +${r.added} | ${r.skipped ? r.skipped.uncategorised : ''} | ${r.error ? String(r.error).replace(/\|/g, '/').slice(0, 80) : ''} |`);
+    const md = `## Medicijnen bijgewerkt\n\n| Land | Status | Vóór | Na | Nieuw | Zonder categorie | Fout |\n|---|---|---:|---:|---:|---:|---|\n${rows.join('\n')}\n`;
+    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md); } catch {}
+  }
+
   console.log(`🎉 Klaar! Totaal toegevoegd: ${totalAdded} nieuwe medicijnen`);
+  if (log.failed.length) console.log(`⚠️  Mislukt: ${log.failed.map(c => c.toUpperCase()).join(', ')}`);
   if (totalAdded > 0 && !DRY_RUN) console.log('🚀 Commit en push om Docker rebuild te triggeren.');
   process.exit(0);
 }
 
-main().catch(err => { console.error('❌ Fout:', err.message); process.exit(1); });
+if (require.main === module) main().catch(err => { console.error('❌ Fout:', err.message); process.exit(1); });
+module.exports = { parseCsv, parseTable, parseFile, processRows, atcToCategory, guessCategory, mapForm, countMedicines, PRIMARY };
