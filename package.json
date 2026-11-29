@@ -1,13 +1,14 @@
 {
   "name": "apohouze",
   "version": "2.2.0",
-  "description": "apoHouze — home medicine app PWA — multi-country medicine database",
+  "description": "apoHouze \u2014 home medicine app PWA \u2014 multi-country medicine database",
   "main": "server.js",
   "license": "MIT",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "update-data": "node update.js"
+    "update-data": "node update.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@zxing/library": "^0.21.3",

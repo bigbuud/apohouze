@@ -17,7 +17,9 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Also build after a failed update run: the data of the countries that did work is committed
+    # before the final check step fails, and it should still reach the image.
+    if: github.event_name != 'workflow_run' || contains(fromJSON('["success","failure"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     permissions:
       contents: read

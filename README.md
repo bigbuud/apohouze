@@ -157,7 +157,12 @@ node update.js be nl de gb fr it us ca at ch dk es fi ie no pl pt se cz sk hr si
 node update.js cz --dry-run
 ```
 
-The updater fetches data from the official source, deduplicates by name, and appends new entries to the country file.
+The updater fetches data from the official source, deduplicates by name, and appends new entries to the country file. It only adds: existing entries are never changed or removed.
+
+- **Failures are visible.** A source that cannot be read is recorded as `failed` (with the reason) in `data/last-update.json` and in the job summary of the GitHub Actions run, instead of looking like "+0 new". If the primary sources (BE or NL) fail, the run is marked as failed so GitHub e-mails you; data of the other countries is still committed.
+- **Uncategorised rows are counted.** Rows without a usable ATC code (and no keyword match) are skipped; the log says how many have no ATC code and which ATC groups are missing from the map.
+- **Safe writing.** CSV files are parsed with quote handling, and a country file is only written if it still loads with the expected number of entries.
+- Tests for the parser and updater: `npm test`.
 
 ## Environment variables
 
@@ -190,7 +195,7 @@ The updater fetches data from the official source, deduplicates by name, and app
 
 ## CI/CD
 
-- **Update Medicines Data** runs every Sunday, commits refreshed country files and then triggers
+- **Update Medicines Data** runs every Sunday (tests first, 60 minute limit), commits refreshed country files and then triggers
 - **Build & Push Docker Image**, which publishes `ghcr.io/bigbuud/apohouze:latest`. (Previously the data commit never rebuilt the image.)
 
 ## License
