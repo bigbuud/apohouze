@@ -12,6 +12,7 @@ const https = require('https');
 const http  = require('http');
 
 const DATA_DIR = process.env.APOHOUZE_DATA_DIR || path.join(__dirname, 'data', 'countries');
+const ADDITIONS_FILE = process.env.APOHOUZE_ADDITIONS || path.join(__dirname, 'data', 'additions.json');
 const LOG_FILE = path.join(__dirname, 'data', 'last-update.json');
 const TMP_DIR  = path.join(__dirname, 'data', '_tmp');
 if (!fs.existsSync(TMP_DIR)) fs.mkdirSync(TMP_DIR, { recursive: true });
@@ -58,6 +59,7 @@ const ATC_FINE = [
   ['N02C', 'Migraine'], ['N07BA', 'Smoking Cessation'],
   ['A01', 'Oral Care'], ['V01', 'Allergy'], ['V20', 'First Aid'],
 ];
+const { OTHER } = require('./lib/categories');
 function atcToCategory(atc) {
   if (!atc) return null;
   const a = atc.trim().toUpperCase();
@@ -194,6 +196,26 @@ function loadExistingNames(code) {
   return { content, names };
 }
 
+// Manual additions (data/additions.json, key "medicines"): { name, generic, category, form, rx, countries? }.
+// Without "countries" an entry goes to every country; names that exist are skipped.
+function applyAdditions(code) {
+  let json;
+  try { json = JSON.parse(fs.readFileSync(ADDITIONS_FILE, 'utf8')); } catch { return 0; }
+  const list = (json.medicines || []).filter(m => m && m.name && m.category &&
+    (!m.countries || m.countries.map(c => String(c).toLowerCase()).includes(code)));
+  const country = loadExistingNames(code);
+  if (!country || !list.length) return 0;
+  const seen = new Set(country.names), fresh = [];
+  for (const m of list) {
+    const k = String(m.name).toLowerCase().trim();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    fresh.push({ name: String(m.name).trim(), generic: m.generic || '', category: m.category, form: m.form || 'Tablet', rx: !!m.rx });
+  }
+  if (fresh.length) console.log(`  ➕ ${fresh.length} handmatige toevoeging(en) uit additions.json`);
+  return appendMedicines(code, fresh);
+}
+
 function appendMedicines(code, medicines) {
   if (!medicines.length) return 0;
   const fp = path.join(DATA_DIR, `${code}.js`);
@@ -268,11 +290,12 @@ function processRows(rows, country, code) {
     // Fallback: probeer naam/INN keyword matching wanneer ATC en Category beide leeg zijn
     const nameForCat = (inn || name || '').toLowerCase();
     const keywordCat = !atcToCategory(atc) && !directCat ? guessCategory(nameForCat) : null;
-    const category = atcToCategory(atc) || directCat || keywordCat || null;
+    let category = atcToCategory(atc) || directCat || keywordCat || null;
     if (!category) {
+      // Used to be dropped; such medicines (homeopathics, OTC without ATC, ...) are still in the cabinet.
       skippedAtc++;
       if (atc) { const g = atc.toUpperCase().substring(0, 3); unmapped[g] = (unmapped[g] || 0) + 1; } else noAtcValue++;
-      continue;
+      category = OTHER;
     }
 
     const form = mapForm(formRaw);
@@ -283,10 +306,10 @@ function processRows(rows, country, code) {
     seen.add(name.toLowerCase());
   }
 
-  console.log(`  📊 Nieuw: ${newMeds.length} | Bestond al: ${skippedExists} | Geen ATC: ${skippedAtc} | Ingetrokken: ${skippedStatus}`);
+  console.log(`  📊 Nieuw: ${newMeds.length} | Bestond al: ${skippedExists} | Zonder categorie (→ ${OTHER}): ${skippedAtc} | Ingetrokken: ${skippedStatus}`);
   const top = Object.entries(unmapped).sort((a, b) => b[1] - a[1]).slice(0, 8);
   if (skippedAtc) {
-    console.log(`  🔎 Zonder categorie: ${noAtcValue} zonder ATC-code, ${skippedAtc - noAtcValue} met ATC-groep buiten de lijst` +
+    console.log(`  🔎 Naar '${OTHER}': ${noAtcValue} zonder ATC-code, ${skippedAtc - noAtcValue} met ATC-groep buiten de lijst` +
       (top.length ? ` (top: ${top.map(([g, n]) => `${g}×${n}`).join(', ')})` : ''));
   }
   lastStats = { rows: rows.length, new: newMeds.length, existing: skippedExists, withdrawn: skippedStatus,
@@ -915,7 +938,7 @@ async function main() {
     const origError = console.error;
     console.error = (...a) => { const m = a.join(' '); if (m.includes('❌')) errors.push(m.replace(/^\s*❌\s*/, '').trim()); origError(...a); };
     lastStats = null;
-    try { await run(); }
+    try { await run(); applyAdditions(target); }
     catch (e) { errors.push(e.message); origError(`  ❌ ${e.message}`); }
     finally { console.error = origError; }
 
@@ -936,7 +959,7 @@ async function main() {
   if (process.env.GITHUB_STEP_SUMMARY) {
     const rows = Object.entries(log.results).map(([c, r]) =>
       `| ${c.toUpperCase()} | ${r.status === 'ok' ? '✅' : '❌'} | ${r.before} | ${r.after} | +${r.added} | ${r.skipped ? r.skipped.uncategorised : ''} | ${r.error ? String(r.error).replace(/\|/g, '/').slice(0, 80) : ''} |`);
-    const md = `## Medicijnen bijgewerkt\n\n| Land | Status | Vóór | Na | Nieuw | Zonder categorie | Fout |\n|---|---|---:|---:|---:|---:|---|\n${rows.join('\n')}\n`;
+    const md = `## Medicijnen bijgewerkt\n\n| Land | Status | Vóór | Na | Nieuw | Naar Other | Fout |\n|---|---|---:|---:|---:|---:|---|\n${rows.join('\n')}\n`;
     try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md); } catch {}
   }
 
@@ -947,4 +970,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(err => { console.error('❌ Fout:', err.message); process.exit(1); });
-module.exports = { parseCsv, parseTable, parseFile, processRows, atcToCategory, guessCategory, mapForm, countMedicines, PRIMARY };
+module.exports = { applyAdditions, parseCsv, parseTable, parseFile, processRows, atcToCategory, guessCategory, mapForm, countMedicines, PRIMARY };

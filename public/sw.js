@@ -1,5 +1,5 @@
 // Bump this when shipping a new frontend; old caches are removed on activate.
-const CACHE_NAME = 'apohouze-v13';
+const CACHE_NAME = 'apohouze-v14';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
