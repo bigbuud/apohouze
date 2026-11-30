@@ -5494,6 +5494,10 @@ const MEDICINES = [
   { name: "Ruxolitinib Krka", generic: "ruxolitinib hydrochloride", category: "Oncology", form: "Tablet", rx: false },
   { name: "Zybrivo", generic: "sintilimab", category: "Oncology", form: "Tablet", rx: false },
 
+  { name: "Fluad", generic: "type A (H1N1) strain;type A (H3N2) strain;type B strain;A/Missouri/11/2025 (H1N1)pdm09-like strain (A/Missouri/11/2025, IVR-279);A/Darwin/1454/2025 (H3N2)-like strain (A/Michigan/105/2025, IVR-285);B/Tokyo/EIS13-175/2025-like strain (B/Tokyo/EIS13-175/2025, wild type)", category: "Antivirals", form: "Tablet", rx: false },
+  { name: "Vantavo (previously Alendronate sodium and colecalciferol, MSD)", generic: "alendronic acid;colecalciferol", category: "Joints & Muscles", form: "Tablet", rx: false },
+  { name: "M-M-RVaxPro", generic: "measles virus Enders’ Edmonston strain (live, attenuated);mumps virus Jeryl Lynn (level B) strain (live, attenuated);rubella virus Wistar RA 27/3 strain (live, attenuated)", category: "Antivirals", form: "Tablet", rx: false },
+
 ];
 
 const CATEGORIES = [

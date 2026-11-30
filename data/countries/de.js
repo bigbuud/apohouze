@@ -7040,6 +7040,10 @@ const MEDICINES = [
   { name: "Ruxolitinib Krka", generic: "ruxolitinib hydrochloride", category: "Oncology", form: "Tablet", rx: false },
   { name: "Zybrivo", generic: "sintilimab", category: "Oncology", form: "Tablet", rx: false },
 
+  { name: "Ixchiq", generic: "Chikungunya virus, strain CHIKV LR2006-OPY1, live attenuated", category: "Antivirals", form: "Tablet", rx: false },
+  { name: "Vantavo (previously Alendronate sodium and colecalciferol, MSD)", generic: "alendronic acid;colecalciferol", category: "Joints & Muscles", form: "Tablet", rx: false },
+  { name: "Adjupanrix (previously Pandemic influenza vaccine (H5N1) (split virion, inactivated, adjuvanted) GlaxoSmithKline Biologicals)", generic: "split influenza virus, inactivated, containing antigen: A/VietNam/1194/2004 (H5N1) like strain used (NIBRG-14)", category: "Antivirals", form: "Tablet", rx: false },
+
 ];
 
 const CATEGORIES = [
