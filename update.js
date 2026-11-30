@@ -60,6 +60,7 @@ const ATC_FINE = [
   ['A01', 'Oral Care'], ['V01', 'Allergy'], ['V20', 'First Aid'],
 ];
 const { OTHER } = require('./lib/categories');
+const HOSPITAL_NAME_RE = /\b(MBq|GBq)\b|radionuclide|radiofarmac|radiopharm|\bTc-?99m\b|technetium|\[18F\]|fludeoxyglucose/i;
 function atcToCategory(atc) {
   if (!atc) return null;
   const a = atc.trim().toUpperCase();
@@ -265,7 +266,7 @@ function processRows(rows, country, code) {
 
   const newMeds = [];
   const seen = new Set(country.names);
-  let skippedStatus = 0, skippedAtc = 0, skippedExists = 0, noAtcValue = 0;
+  let skippedStatus = 0, skippedAtc = 0, skippedExists = 0, noAtcValue = 0, skippedHospital = 0;
   const unmapped = {};
 
   for (const row of rows) {
@@ -292,7 +293,11 @@ function processRows(rows, country, code) {
     const keywordCat = !atcToCategory(atc) && !directCat ? guessCategory(nameForCat) : null;
     let category = atcToCategory(atc) || directCat || keywordCat || null;
     if (!category) {
-      // Used to be dropped; such medicines (homeopathics, OTC without ATC, ...) are still in the cabinet.
+      // Hospital-only products stay out: radiopharmaceuticals / diagnostics (ATC V09, V10, V04),
+      // codes that are not ATC at all (GB delivers BNF numbers) and radiopharmaceutical names.
+      const a = String(atc || '').trim();
+      if (/^\d/.test(a) || /^V(09|10|04)/i.test(a) || HOSPITAL_NAME_RE.test(name)) { skippedHospital++; continue; }
+      // Others (homeopathics, OTC without ATC, ...) used to be dropped but are still in the cabinet.
       skippedAtc++;
       if (atc) { const g = atc.toUpperCase().substring(0, 3); unmapped[g] = (unmapped[g] || 0) + 1; } else noAtcValue++;
       category = OTHER;
@@ -306,7 +311,7 @@ function processRows(rows, country, code) {
     seen.add(name.toLowerCase());
   }
 
-  console.log(`  📊 Nieuw: ${newMeds.length} | Bestond al: ${skippedExists} | Zonder categorie (→ ${OTHER}): ${skippedAtc} | Ingetrokken: ${skippedStatus}`);
+  console.log(`  📊 Nieuw: ${newMeds.length} | Bestond al: ${skippedExists} | Zonder categorie (→ ${OTHER}): ${skippedAtc} | Ziekenhuis/overgeslagen: ${skippedHospital} | Ingetrokken: ${skippedStatus}`);
   const top = Object.entries(unmapped).sort((a, b) => b[1] - a[1]).slice(0, 8);
   if (skippedAtc) {
     console.log(`  🔎 Naar '${OTHER}': ${noAtcValue} zonder ATC-code, ${skippedAtc - noAtcValue} met ATC-groep buiten de lijst` +
