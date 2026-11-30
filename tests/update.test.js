@@ -54,6 +54,9 @@ test('processRows: adds new, keeps uncategorised as Other, skips existing, file 
     { Name: 'No Code Product', 'ATC code': '', 'Pharmaceutical form': 'Tablet' },
     { Name: 'Odd Group', 'ATC code': 'Q99ZZ', 'Pharmaceutical form': 'Tablet' },
     { Name: 'Triptan X', 'ATC code': 'N02CC01', 'Pharmaceutical form': 'Tablet' },
+    { Name: 'Scanner Tracer 74 MBq/ml inj. sol.', 'ATC code': 'V09AB01', 'Pharmaceutical form': 'Injection' },
+    { Name: 'Kit for radiopharm. prep.', 'ATC code': '', 'Pharmaceutical form': 'Injection' },
+    { Name: 'Hospital Item BNF', 'ATC code': '0901010', 'Pharmaceutical form': 'Injection' },
   ];
   const added = U.processRows(rows, country, 'xx');
   assert.strictEqual(added, 4);
@@ -67,6 +70,7 @@ test('processRows: adds new, keeps uncategorised as Other, skips existing, file 
   assert.strictEqual(MEDICINES.find(x => x.name === 'Triptan X').category, 'Migraine');
   assert.strictEqual(MEDICINES.find(x => x.name === 'No Code Product').category, 'Other');
   assert.strictEqual(MEDICINES.find(x => x.name === 'Odd Group').category, 'Other');
+  for (const hidden of ['Scanner Tracer 74 MBq/ml inj. sol.', 'Kit for radiopharm. prep.', 'Hospital Item BNF']) assert.ok(!MEDICINES.some(x => x.name === hidden), hidden + ' should be skipped');
 });
 
 test('parseFile: semicolons inside quoted names do not shift the columns', () => {
