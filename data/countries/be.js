@@ -16805,6 +16805,18 @@ const MEDICINES = [
   { name: "Povofortay 75 mg film-coat. tabl.", generic: "", category: "Other", form: "Tablet", rx: false },
   { name: "VaxRabeo inj. susp. (pwdr. + solv.) i.derm./i.m. pre-filled syr. vial", generic: "", category: "Antivirals", form: "Injection", rx: false },
 
+  { name: "Obracin 40 mg/ml inj./inf. sol. i.v./i.m. vial", generic: "", category: "Antibiotics", form: "Injection", rx: false },
+  { name: "Acapery 250 mg film-coat. gran. sachet", generic: "", category: "Neurology", form: "Tablet", rx: false },
+  { name: "Acapery 500 mg film-coat. gran. sachet", generic: "", category: "Neurology", form: "Tablet", rx: false },
+  { name: "Acapery 750 mg film-coat. gran. sachet", generic: "", category: "Neurology", form: "Tablet", rx: false },
+  { name: "Acapery 1 000 mg film-coat. gran. sachet", generic: "", category: "Neurology", form: "Tablet", rx: false },
+  { name: "Amelgen 400 mg (PI Pharma) pessary", generic: "", category: "Women's Health", form: "Tablet", rx: false },
+  { name: "Rasonque 100 mg film-coat. tabl.", generic: "", category: "Other", form: "Tablet", rx: false },
+  { name: "Rasonque 150 mg film-coat. tabl.", generic: "", category: "Other", form: "Tablet", rx: false },
+  { name: "Pebrilzo 420 mg inf. sol. (conc.) i.v. vial", generic: "", category: "Oncology", form: "Injection", rx: false },
+  { name: "Tafamidis Adalvo 20 mg soft caps.", generic: "", category: "Nervous System", form: "Capsule", rx: false },
+  { name: "Befact B9 5 mg tabl.", generic: "", category: "Vitamins & Supplements", form: "Tablet", rx: false },
+
 ];
 
 const CATEGORIES = [
