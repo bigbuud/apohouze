@@ -1,33 +1,33 @@
 {
-  "updated_at": "2026-12-06T11:26:48.556Z",
+  "updated_at": "2026-12-13T17:03:33.937Z",
   "dry_run": false,
   "results": {
     "be": {
-      "before": 16765,
-      "after": 16776,
-      "added": 11,
+      "before": 16776,
+      "after": 16785,
+      "added": 9,
       "status": "ok",
       "skipped": {
-        "uncategorised": 2,
-        "noAtc": 2,
+        "uncategorised": 0,
+        "noAtc": 0,
         "unmappedTop": {}
       }
     },
     "nl": {
-      "before": 21643,
-      "after": 21672,
-      "added": 29,
+      "before": 21672,
+      "after": 21689,
+      "added": 17,
       "status": "ok",
       "skipped": {
-        "uncategorised": 9,
-        "noAtc": 9,
+        "uncategorised": 0,
+        "noAtc": 0,
         "unmappedTop": {}
       }
     },
     "de": {
       "before": 7021,
-      "after": 7021,
-      "added": 0,
+      "after": 7033,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -47,9 +47,9 @@
       }
     },
     "fr": {
-      "before": 15546,
+      "before": 15588,
       "after": 15588,
-      "added": 42,
+      "added": 0,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -58,9 +58,9 @@
       }
     },
     "it": {
-      "before": 9846,
-      "after": 9879,
-      "added": 33,
+      "before": 9879,
+      "after": 9924,
+      "added": 45,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -69,9 +69,9 @@
       }
     },
     "us": {
-      "before": 21523,
-      "after": 21559,
-      "added": 36,
+      "before": 21559,
+      "after": 21609,
+      "added": 50,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -92,8 +92,8 @@
     },
     "at": {
       "before": 7013,
-      "after": 7013,
-      "added": 0,
+      "after": 7025,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -103,8 +103,8 @@
     },
     "ch": {
       "before": 7013,
-      "after": 7013,
-      "added": 0,
+      "after": 7025,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -114,8 +114,8 @@
     },
     "dk": {
       "before": 5465,
-      "after": 5465,
-      "added": 0,
+      "after": 5477,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -125,8 +125,8 @@
     },
     "es": {
       "before": 5477,
-      "after": 5477,
-      "added": 0,
+      "after": 5489,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -136,8 +136,8 @@
     },
     "fi": {
       "before": 7013,
-      "after": 7013,
-      "added": 0,
+      "after": 7025,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -147,8 +147,8 @@
     },
     "ie": {
       "before": 7013,
-      "after": 7013,
-      "added": 0,
+      "after": 7025,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -158,8 +158,8 @@
     },
     "no": {
       "before": 7009,
-      "after": 7009,
-      "added": 0,
+      "after": 7021,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -169,8 +169,8 @@
     },
     "pl": {
       "before": 7013,
-      "after": 7013,
-      "added": 0,
+      "after": 7025,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -180,8 +180,8 @@
     },
     "pt": {
       "before": 7017,
-      "after": 7017,
-      "added": 0,
+      "after": 7029,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -191,8 +191,8 @@
     },
     "se": {
       "before": 7013,
-      "after": 7013,
-      "added": 0,
+      "after": 7025,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -202,8 +202,8 @@
     },
     "cz": {
       "before": 1665,
-      "after": 1665,
-      "added": 0,
+      "after": 1677,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -213,8 +213,8 @@
     },
     "sk": {
       "before": 1647,
-      "after": 1647,
-      "added": 0,
+      "after": 1659,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -224,8 +224,8 @@
     },
     "hr": {
       "before": 1651,
-      "after": 1651,
-      "added": 0,
+      "after": 1663,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -235,8 +235,8 @@
     },
     "si": {
       "before": 1652,
-      "after": 1652,
-      "added": 0,
+      "after": 1664,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -246,8 +246,8 @@
     },
     "hu": {
       "before": 1657,
-      "after": 1657,
-      "added": 0,
+      "after": 1669,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -257,8 +257,8 @@
     },
     "ro": {
       "before": 1657,
-      "after": 1657,
-      "added": 0,
+      "after": 1669,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -268,8 +268,8 @@
     },
     "gr": {
       "before": 1654,
-      "after": 1654,
-      "added": 0,
+      "after": 1666,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,
@@ -279,8 +279,8 @@
     },
     "lu": {
       "before": 1663,
-      "after": 1663,
-      "added": 0,
+      "after": 1675,
+      "added": 12,
       "status": "ok",
       "skipped": {
         "uncategorised": 0,

@@ -7044,6 +7044,19 @@ const MEDICINES = [
   { name: "Vantavo (previously Alendronate sodium and colecalciferol, MSD)", generic: "alendronic acid;colecalciferol", category: "Joints & Muscles", form: "Tablet", rx: false },
   { name: "Adjupanrix (previously Pandemic influenza vaccine (H5N1) (split virion, inactivated, adjuvanted) GlaxoSmithKline Biologicals)", generic: "split influenza virus, inactivated, containing antigen: A/VietNam/1194/2004 (H5N1) like strain used (NIBRG-14)", category: "Antivirals", form: "Tablet", rx: false },
 
+  { name: "Ambelvist", generic: "gadoquatrane", category: "First Aid", form: "Tablet", rx: false },
+  { name: "Lipfendra", generic: "enlicitide decanoate", category: "Cholesterol", form: "Tablet", rx: false },
+  { name: "mFlusiva", generic: "mRNA encoding Influenza A virus, subtype H1N1, strain A/Wisconsin/67/2022, hemagglutinin glycoprotein,mRNA encoding Influenza A virus, subtype H3N2, strain A/Darwin/6/2021, hemagglutinin glycoprotein,mRNA encoding Influenza B virus, strain B/Austria/1359417/2021, hemagglutinin glycoprotein", category: "Antivirals", form: "Tablet", rx: false },
+  { name: "Secorzio", generic: "enlicitide decanoate", category: "Cholesterol", form: "Tablet", rx: false },
+  { name: "Talemqi", generic: "taletrectinib adipate", category: "Oncology", form: "Tablet", rx: false },
+  { name: "Yorlivi", generic: "norucholic acid", category: "Stomach & Intestine", form: "Tablet", rx: false },
+  { name: "Bevqolva", generic: "bevacizumab", category: "Oncology", form: "Tablet", rx: false },
+  { name: "Pimjetmi", generic: "pimicotinib hydrochloride", category: "Oncology", form: "Tablet", rx: false },
+  { name: "Beqalzi", generic: "sonrotoclax", category: "Oncology", form: "Tablet", rx: false },
+  { name: "Tachymist", generic: "Etripamil", category: "Heart & Blood Pressure", form: "Tablet", rx: false },
+  { name: "Gevalka", generic: "ammonia solution, concentrated;ensartinib dihydrochloride", category: "Oncology", form: "Tablet", rx: false },
+  { name: "Klygefa", generic: "gefurulimab", category: "Corticosteroids", form: "Tablet", rx: false },
+
 ];
 
 const CATEGORIES = [

@@ -21785,6 +21785,30 @@ const MEDICINES = [
   { name: "FREHEMGO 9 mg oplossing voor injectie in een voorgevulde pen", generic: "DENECIMIG", category: "Other", form: "Injection", rx: true },
   { name: "Tafamidis Adalvo 20 mg, zachte capsules", generic: "TAFAMIDISMEGLUMINE", category: "Nervous System", form: "Capsule", rx: true },
 
+  { name: "Dalteparinenatrium Medcor 18.000 IE/0,72 ml, oplossing voor injectie", generic: "DALTEPARINE NATRIUM", category: "Anticoagulants", form: "Injection", rx: true },
+  { name: "Bencard Priktestoplossing \"Epithelia\", oplossing voor huidpriktest 10.000 DU/ml", generic: "EPITHEELEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Mesalazine Xiromed 1 g, granulaat met verlengde afgifte", generic: "MESALAZINE", category: "Stomach & Intestine", form: "Tablet", rx: true },
+  { name: "Mesalazine Xiromed 4 g, granulaat met verlengde afgifte", generic: "MESALAZINE", category: "Stomach & Intestine", form: "Tablet", rx: true },
+  { name: "Afatinib Lotus 40 mg filmomhulde tabletten", generic: "AFATINIBDIMALEAAT", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Mesalazine Xiromed 2 g, granulaat met verlengde afgifte", generic: "MESALAZINE", category: "Stomach & Intestine", form: "Tablet", rx: true },
+  { name: "Bencard Priktestoplossing \"Voedingsmiddelen\", oplossing voor huidpriktest 10.000 DU/ml", generic: "KIPPENEI-EXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Nitro \"Pohl\" Infus voor perfusorpompsystemen 1mg/ml, oplossing voor infusie", generic: "NITROGLYCERINE", category: "Heart & Blood Pressure", form: "Solution", rx: true },
+  { name: "Alsicrosa 5 mg/ml poeder voor dispersie voor infusie", generic: "PACLITAXEL", category: "Oncology", form: "Powder", rx: true },
+  { name: "Bencard Priktestoplossing \"Schimmels\", oplossing voor huidpriktest 10.000 DU/ml", generic: "SCHIMMELEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Afatinib Lotus 50 mg filmomhulde tabletten", generic: "AFATINIBDIMALEAAT", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Dalteparinenatrium Medcor 12.500 IE/0,5 ml, oplossing voor injectie", generic: "DALTEPARINE NATRIUM", category: "Anticoagulants", form: "Injection", rx: true },
+  { name: "Emtricitabine/Rilpivirine/Tenofoviralafenamide Teva 200 mg/25 mg/25 mg, filmomhulde tabletten", generic: "EMTRICITABINE#RILPIVIRINEHYDROCHLORIDE#TENOFOVIRALAFENAMIDEMONOFUMARAAT", category: "Antivirals", form: "Tablet", rx: true },
+  { name: "Azacitidine Lotus 200 mg filmomhulde tabletten", generic: "AZACITIDINE", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Afatinib Lotus 30 mg filmomhulde tabletten", generic: "AFATINIBDIMALEAAT", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Dalteparinenatrium Medcor 15.000 IE/0,6 ml, oplossing voor injectie", generic: "DALTEPARINE NATRIUM", category: "Anticoagulants", form: "Injection", rx: true },
+  { name: "Natriumoxybaat Pharmamedic 500 mg/ml drank", generic: "NATRIUMHYDROXYBUTYRAAT", category: "Nervous System", form: "Syrup", rx: true },
+  { name: "Azacitidine Lotus 300 mg filmomhulde tabletten", generic: "AZACITIDINE", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Pulmozyme 2500 E/2,5 ml verneveloplossing", generic: "DORNASE ALFA", category: "Cough & Cold", form: "Solution", rx: true },
+  { name: "Naproxennatrium Spharma 275 mg, zachte capsules", generic: "NAPROXENNATRIUM", category: "Pain & Fever", form: "Capsule", rx: true },
+  { name: "Bencard Priktestoplossing \"Pollen\", oplossing voor huidpriktest 10.000 DU/ml", generic: "POLLENEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Bencard Priktestoplossing \"Mijten\", oplossing voor huidpriktest 10.000 DU/ml", generic: "MIJTENEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Afatinib Lotus 20 mg filmomhulde tabletten", generic: "AFATINIBDIMALEAAT", category: "Oncology", form: "Tablet", rx: true },
+
 ];
 
 const CATEGORIES = [

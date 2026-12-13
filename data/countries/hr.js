@@ -1672,6 +1672,19 @@ const MEDICINES = [
   { name: "Infanrix Penta", generic: "Diphtheria toxoid;tetanus toxoid;Bordetella pertussis antigens (pertussis toxoid, filamentous haemagglutinin, pertactin);poliovirus (inactivated) (type 1 (Mahoney strain), type 2 (MEF-1 strain), type 3 (Saukett strain));hepatitis B surface antigen", category: "Antivirals", form: "Tablet", rx: true },
   { name: "Daronrix", generic: "whole virion, inactivated, containing antigen*: A/Vietnam/1194/2004 (H5N1)* produced in eggs", category: "Antivirals", form: "Tablet", rx: true },
 
+  { name: "Ambelvist", generic: "gadoquatrane", category: "First Aid", form: "Tablet", rx: true },
+  { name: "Lipfendra", generic: "enlicitide decanoate", category: "Cholesterol", form: "Tablet", rx: true },
+  { name: "mFlusiva", generic: "mRNA encoding Influenza A virus, subtype H1N1, strain A/Wisconsin/67/2022, hemagglutinin glycoprotein,mRNA encoding Influenza A virus, subtype H3N2, strain A/Darwin/6/2021, hemagglutinin glycoprotein,mRNA encoding Influenza B virus, strain B/Austria/1359417/2021, hemagglutinin glycoprotein", category: "Antivirals", form: "Tablet", rx: true },
+  { name: "Secorzio", generic: "enlicitide decanoate", category: "Cholesterol", form: "Tablet", rx: true },
+  { name: "Talemqi", generic: "taletrectinib adipate", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Yorlivi", generic: "norucholic acid", category: "Stomach & Intestine", form: "Tablet", rx: true },
+  { name: "Bevqolva", generic: "bevacizumab", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Pimjetmi", generic: "pimicotinib hydrochloride", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Beqalzi", generic: "sonrotoclax", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Tachymist", generic: "Etripamil", category: "Heart & Blood Pressure", form: "Tablet", rx: true },
+  { name: "Gevalka", generic: "ammonia solution, concentrated;ensartinib dihydrochloride", category: "Oncology", form: "Tablet", rx: true },
+  { name: "Klygefa", generic: "gefurulimab", category: "Corticosteroids", form: "Tablet", rx: true },
+
 ];
 
 module.exports = { MEDICINES };

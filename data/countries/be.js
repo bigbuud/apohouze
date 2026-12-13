@@ -16817,6 +16817,16 @@ const MEDICINES = [
   { name: "Tafamidis Adalvo 20 mg soft caps.", generic: "", category: "Nervous System", form: "Capsule", rx: false },
   { name: "Befact B9 5 mg tabl.", generic: "", category: "Vitamins & Supplements", form: "Tablet", rx: false },
 
+  { name: "Aklief 50 µg/g cream", generic: "", category: "Skin & Wounds", form: "Cream", rx: false },
+  { name: "Pannocort  1 % cream", generic: "", category: "Corticosteroids", form: "Cream", rx: false },
+  { name: "Flammazine 1 % cream", generic: "", category: "Antibiotics", form: "Cream", rx: false },
+  { name: "Granocyte 13 10*6 IU/ml inf. sol. (pwdr. + solv.) s.c./i.v. pre-filled syr. vial", generic: "", category: "Oncology", form: "Injection", rx: false },
+  { name: "Granocyte 34 10*6 IU/ml inf. sol. (pwdr. + solv.) s.c./i.v. pre-filled syr. vial", generic: "", category: "Oncology", form: "Injection", rx: false },
+  { name: "mNexspike XFG inj. disp. i.m. pre-filled syr.", generic: "", category: "Antivirals", form: "Injection", rx: false },
+  { name: "Gevalka 25 mg hard caps.", generic: "", category: "Oncology", form: "Capsule", rx: false },
+  { name: "Gevalka 100 mg hard caps.", generic: "", category: "Oncology", form: "Capsule", rx: false },
+  { name: "Evlarco 10 mg - 10 mg film-coat. tabl.", generic: "", category: "Cholesterol", form: "Tablet", rx: false },
+
 ];
 
 const CATEGORIES = [
