@@ -9956,6 +9956,10 @@ const MEDICINES = [
   { name: "CALCIO CLORURO DIIDRATO + POTASSIO CLORURO + SODIO CLORURO + SODIO LATTATO", generic: "CALCIO CLORURO DIIDRATO + POTASSIO CLORURO + SODIO CLORURO + SODIO LATTATO", category: "Heart & Blood Pressure", form: "Injection", rx: false },
   { name: "TIMOPTOL", generic: "TIMOLOLO MALEATO", category: "Eye & Ear", form: "Tablet", rx: false },
 
+  { name: "EMEA/H/C/006344", generic: "denecimig", category: "Heart & Blood Pressure", form: "Tablet", rx: false },
+  { name: "SITAGLIPTIN E METFORMINA EG", generic: "METFORMINA CLORIDRATO + SITAGLIPTIN", category: "Diabetes", form: "Tablet", rx: false },
+  { name: "BETAMETASONE SODIO FOSFATO + CLORAMFENICOLO", generic: "BETAMETASONE SODIO FOSFATO + CLORAMFENICOLO", category: "Eye & Ear", form: "Gel", rx: false },
+
 ];
 
 const CATEGORIES = [

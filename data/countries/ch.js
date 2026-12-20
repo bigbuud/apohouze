@@ -7048,6 +7048,8 @@ const MEDICINES = [
   { name: "Gevalka", generic: "ammonia solution, concentrated;ensartinib dihydrochloride", category: "Oncology", form: "Tablet", rx: false },
   { name: "Klygefa", generic: "gefurulimab", category: "Corticosteroids", form: "Tablet", rx: false },
 
+  { name: "Frehemgo", generic: "denecimig", category: "Heart & Blood Pressure", form: "Tablet", rx: false },
+
 ];
 
 const CATEGORIES = [

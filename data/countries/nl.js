@@ -21809,6 +21809,13 @@ const MEDICINES = [
   { name: "Bencard Priktestoplossing \"Mijten\", oplossing voor huidpriktest 10.000 DU/ml", generic: "MIJTENEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
   { name: "Afatinib Lotus 20 mg filmomhulde tabletten", generic: "AFATINIBDIMALEAAT", category: "Oncology", form: "Tablet", rx: true },
 
+  { name: "Bencard Priktestoplossing \"Epithelia\", oplossing voor huidpriktest 10.000 DU/ml", generic: "EPITHEELEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Bencard Priktestoplossing \"Voedingsmiddelen\", oplossing voor huidpriktest 10.000 DU/ml", generic: "KIPPENEI-EXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Nitro \"Pohl\" Infus voor perfusorpompsystemen 1mg/ml, oplossing voor infusie", generic: "NITROGLYCERINE", category: "Heart & Blood Pressure", form: "Solution", rx: true },
+  { name: "Bencard Priktestoplossing \"Schimmels\", oplossing voor huidpriktest 10.000 DU/ml", generic: "SCHIMMELEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Bencard Priktestoplossing \"Pollen\", oplossing voor huidpriktest 10.000 DU/ml", generic: "POLLENEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+  { name: "Bencard Priktestoplossing \"Mijten\", oplossing voor huidpriktest 10.000 DU/ml", generic: "MIJTENEXTRACT \"BENCARD\"", category: "Allergy", form: "Solution", rx: true },
+
 ];
 
 const CATEGORIES = [

@@ -1688,6 +1688,8 @@ const MEDICINES = [
   { name: "Gevalka", generic: "ammonia solution, concentrated;ensartinib dihydrochloride", category: "Oncology", form: "Tablet", rx: true },
   { name: "Klygefa", generic: "gefurulimab", category: "Corticosteroids", form: "Tablet", rx: true },
 
+  { name: "Frehemgo", generic: "denecimig", category: "Heart & Blood Pressure", form: "Tablet", rx: true },
+
 ];
 
 module.exports = { MEDICINES };

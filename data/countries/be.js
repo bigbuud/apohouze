@@ -16827,6 +16827,22 @@ const MEDICINES = [
   { name: "Gevalka 100 mg hard caps.", generic: "", category: "Oncology", form: "Capsule", rx: false },
   { name: "Evlarco 10 mg - 10 mg film-coat. tabl.", generic: "", category: "Cholesterol", form: "Tablet", rx: false },
 
+  { name: "Nyxoid 1.8 mg nas. spray sol. vial", generic: "", category: "First Aid", form: "Nasal spray", rx: false },
+  { name: "Golaxyl 5 mg - 1 mg compr. lozenge", generic: "", category: "Cough & Cold", form: "Lozenge", rx: false },
+  { name: "Fovlussea 10 mg/ml inj. sol. i.vitr. pre-filled syr.", generic: "", category: "Eye & Ear", form: "Injection", rx: false },
+  { name: "Fovlussea 10 mg/ml inj. sol. i.vitr. vial", generic: "", category: "Eye & Ear", form: "Injection", rx: false },
+  { name: "Ubeslo 10 mg film-coat. tabl.", generic: "", category: "Cholesterol", form: "Tablet", rx: false },
+  { name: "Klygefa 300 mg inj. sol. s.c. pre-filled pen", generic: "", category: "Corticosteroids", form: "Injection", rx: false },
+  { name: "Klygefa 300 mg inj. sol. s.c. pre-filled syr.", generic: "", category: "Corticosteroids", form: "Injection", rx: false },
+  { name: "Frehemgo 1.6 mg inj. sol. s.c. pre-filled pen", generic: "", category: "Heart & Blood Pressure", form: "Injection", rx: false },
+  { name: "Frehemgo 4 mg inj. sol. s.c. pre-filled pen", generic: "", category: "Heart & Blood Pressure", form: "Injection", rx: false },
+  { name: "Frehemgo 9 mg inj. sol. s.c. pre-filled pen", generic: "", category: "Heart & Blood Pressure", form: "Injection", rx: false },
+  { name: "Frehemgo 20 mg inj. sol. s.c. pre-filled pen", generic: "", category: "Heart & Blood Pressure", form: "Injection", rx: false },
+  { name: "Frehemgo 46 mg inj. sol. s.c. pre-filled pen", generic: "", category: "Heart & Blood Pressure", form: "Injection", rx: false },
+  { name: "Amphotericin B Liposomal Sun 50 mg inf. disp. (pwdr., conc.) i.v. vial", generic: "", category: "Antifungals", form: "Injection", rx: false },
+  { name: "Ferric Carboxymaltose EG 50 mg/ml inj./inf. disp. i.v. vial", generic: "", category: "Vitamins & Supplements", form: "Injection", rx: false },
+  { name: "Tafamidis Masuu 61 mg soft caps.", generic: "", category: "Nervous System", form: "Capsule", rx: false },
+
 ];
 
 const CATEGORIES = [
